@@ -61,7 +61,7 @@ async function userPosts(uid,into){const{data:ps}=await sb.from('posts').select(
  const[{data:ls},{data:cs}]=await Promise.all([sb.from('likes').select('post_id,user_id').in('post_id',ids),sb.from('comments').select('post_id').in('post_id',ids)]);await ensure([uid]);
  into.innerHTML=ps.map(p=>{const l=(ls||[]).filter(x=>x.post_id===p.id);return postCard({...p,liked:l.some(x=>x.user_id===me.id),likes:l.length,comments:(cs||[]).filter(x=>x.post_id===p.id).length})}).join('');bindPosts(into)}
 const INFO=[['relationship','heart','الحالة الاجتماعية'],['residence','pin','السكن'],['work','briefcase','العمل'],['cv','doc','سيرة ذاتية']];
-function infoHtml(i){const rows=INFO.filter(([k])=>i&&i[k]).map(([k,ico,t])=>`<div class="inf"><i class="nic">${ic(ico)}</i><div><small>${t}</small><span>${esc(i[k])}</span></div></div>`).join('');return rows?`<div class="set infs">${rows}</div>`:''}
+function infoHtml(i){const rows=INFO.filter(([k])=>i&&i[k]).map(([k,ico,t])=>`<div class="inf"><i class="nic">${ic(ico)}</i><div><small>${t}</small><span>${esc(i[k])}</span></div></div>`).join('');return rows?`<div class="infbox">${rows}</div>`:''}
 function bindPosts(root){
  root.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف المنشور؟'))return;const{error}=await sb.from('posts').delete().eq('id',+b.dataset.del);if(error)alert('تعذر الحذف');else b.closest('.post2').remove()});
  root.querySelectorAll('[data-cm]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.cm,bx=root.querySelector('#cm'+id);if(!bx.hidden){bx.hidden=true;return}bx.hidden=false;
