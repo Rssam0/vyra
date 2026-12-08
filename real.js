@@ -44,7 +44,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 const STORY_BG=['linear-gradient(145deg,#ff6a9c,#ffb199)','linear-gradient(145deg,#8b5cf6,#d946ef)','linear-gradient(145deg,#4f46e5,#06b6d4)','linear-gradient(145deg,#f59e0b,#ef4444)','linear-gradient(145deg,#10b981,#3b82f6)','linear-gradient(145deg,#1f2937,#6d28d9)'];
 /* ---------- feed ---------- */
 async function feed(){
- view.innerHTML=hd('فيرا',{acts:`<button class="ib" id="srch" aria-label="بحث">${ic('search')}</button>`})+`<div class="stories" id="st"></div><div class="cmp card2" id="cmpbox"></div><div id="ps"></div>`;
+ view.innerHTML=hd('فيرا',{acts:`<button class="ib" id="srch" aria-label="بحث">${ic('search')}</button>`})+`<div class="stories" id="st"></div><div class="ptabs" id="pt2"><button class="on" data-ft="all">للجميع</button><button data-ft="fr">الأصدقاء</button></div><div class="cmp card2" id="cmpbox"></div><div id="ps"></div>`;
  $('#srch').onclick=()=>{push(feed);searchView()};
  const dev=me.is_dev;let kind='normal';
  $('#cmpbox').innerHTML=(dev?`<div class="seg3"><button data-k="normal" class="on">منشور عادي</button><button data-k="all">منشور للجميع</button></div>`:'')+`<div class="cmprow"><input id="pt" placeholder="شنو في بالك؟" maxlength="1000"><button class="pbtn" id="pb">نشر</button></div>`;
@@ -52,8 +52,9 @@ async function feed(){
  $('#pb').onclick=async()=>{const body=$('#pt').value.trim();if(!body)return;const{error}=await sb.from('posts').insert({body,kind:dev?kind:'normal'});if(!error)feed()};
  loadStories();
  const{data:ps}=await sb.rpc('feed',{p_limit:30});await ensure((ps||[]).map(p=>p.author_id));
- $('#ps').innerHTML=(ps||[]).map(postCard).join('')||'<div class="empty">ما في منشورات بعد. تابع ناس أو أضف أصدقاء.</div>';
- bindPosts(view)}
+ const{data:fs}=await sb.from('friendships').select('user_low,user_high');const FR=new Set((fs||[]).map(r=>r.user_low===me.id?r.user_high:r.user_low));
+ const drawP=m=>{const l=(ps||[]).filter(p=>m==='all'||FR.has(p.author_id)||p.author_id===me.id);$('#ps').innerHTML=l.map(postCard).join('')||'<div class="empty">ما في منشورات بعد. تابع ناس أو أضف أصدقاء.</div>';bindPosts(view)};
+ $('#pt2').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{$('#pt2').querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===b));drawP(b.dataset.ft)});drawP('all')}
 function postCard(p){return `<article class="card post"><div class="post-h"><a data-user="${p.author_id}">${av(P[p.author_id])}</a><div class="ph"><a data-user="${p.author_id}">${nm(P[p.author_id])}</a><small>${ago(p.created_at)}${p.kind==='all'?' · <em class="pill">للجميع</em>':''}</small></div></div><p>${esc(p.body)}</p><div class="acts"><button class="act ${p.liked?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${p.likes}</span></button><button class="act" data-cm="${p.id}">${ic('chat')}<span>${p.comments}</span></button></div><div class="cms" id="cm${p.id}" hidden></div></article>`}
 async function userPosts(uid,into){const{data:ps}=await sb.from('posts').select('id,author_id,body,kind,created_at').eq('author_id',uid).order('created_at',{ascending:false}).limit(20);
  if(!ps?.length){into.innerHTML='<div class="empty s">لا منشورات بعد</div>';return}const ids=ps.map(p=>p.id);
@@ -73,7 +74,8 @@ async function loadStories(){
  const{data}=await sb.from('stories').select('id,author_id,body,bg,created_at').gt('expires_at',new Date().toISOString()).order('created_at');
  const by={};(data||[]).forEach(s=>(by[s.author_id]??=[]).push(s));await ensure(Object.keys(by));
  const mine=by[me.id]||[];const others=Object.keys(by).filter(i=>i!==me.id);
- $('#st').innerHTML=`<button class="sbtn" id="myst">${av(me,'m')}<i class="plus">${ic('plus')}</i><small>قصتي</small></button>`+others.map(i=>`<button class="sbtn ring" data-st="${i}">${av(P[i],'m')}<small>${esc(P[i]?.display_name||'')}</small></button>`).join('');
+ const bgOf=l=>STORY_BG[l[l.length-1]?.bg]||STORY_BG[0];
+ $('#st').innerHTML=`<button class="sc" id="myst"><div class="scv" style="background:${mine.length?bgOf(mine):'var(--soft)'}">${mine.length?'':`<i class="plus">${ic('plus')}</i>`}</div><div class="sca">${av(me,'m')}</div><small>قصتي</small></button>`+others.map(i=>`<button class="sc" data-st="${i}"><div class="scv" style="background:${bgOf(by[i])}"><span>${esc((by[i][by[i].length-1].body||'').slice(0,40))}</span></div><div class="sca">${av(P[i],'m')}</div><small>${esc(P[i]?.display_name||'')}</small></button>`).join('');
  $('#myst').onclick=()=>mine.length?showStories(mine,true):newStory();
  $('#st').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>showStories(by[b.dataset.st],false))}
 function newStory(){let bg=0;const o=document.createElement('div');o.className='ovl';
