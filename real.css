@@ -324,3 +324,4 @@ img.em{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;mar
 .rc img.em{width:17px;height:17px;vertical-align:middle;margin:0}
 .rxp button img.em{width:32px;height:32px;vertical-align:middle;margin:0}
 .stk img.em{width:16px;height:16px;vertical-align:middle;margin:0}
+.stk{gap:4px!important;margin-inline:6px!important}
