@@ -165,3 +165,6 @@ svg:not(.vb):not([width]){}
 #view .cmprow .pbtn{height:44px;border-radius:22px;border:0;background:var(--ac);color:#fff;font:inherit;font-weight:600;padding:0 20px;cursor:pointer}
 #view .cmp .seg3{display:flex;gap:6px;margin:0 0 8px}#view .cmp .seg3 button{flex:1;height:36px;border-radius:18px;border:0;background:var(--soft);color:var(--mut);font:inherit;font-size:13px}#view .cmp .seg3 button.on{background:var(--ac);color:#fff}
 .prow3 .btn2.w{width:auto;margin:0;flex:1}.prow3 .btn2{margin:0}
+#app #tabs{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:0}
+#app #tabs::after{display:none!important}
+.pid{margin-top:-84px!important}
