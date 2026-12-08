@@ -1,20 +1,27 @@
 const sb=supabase.createClient('https://ukhxchjudvzwjbfrldsj.supabase.co','sb_publishable_JWEddVNl1Qz3eAudaXlMaQ_MXhp1TGg');
 const $=s=>document.querySelector(s),view=$('#view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ic=n=>`<svg><use href="#i-${n}"/></svg>`;
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const RX=['heart','laugh','wow','flame','star','like'];
-let me=null,tab='feed',P={},chan=null,cur=null,MS=[],RXS=[],replyTo=null;
+let me=null,tab='feed',P={},chan=null,cur=null,MS=[],RXS=[],replyTo=null,stack=[];
 const col=n=>['#ff7aa8','#9a7bff','#ffa24c','#3fc7b0','#5b9bff'][[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%5];
-const av=(p,s='s')=>`<div class="av ${s}" style="background:${col(p?.username||'x')}">${esc((p?.display_name||'?')[0])}</div>`;
+const BADGE='<svg class="vb" aria-label="مطوّر"><use href="#crest"/></svg>';
+const nm=p=>`<span class="dn">${esc(p?.display_name||'؟')}${p?.is_dev?BADGE:''}</span>`;
+const at=p=>`<bdi dir="ltr" class="un">@${esc(p?.username||'')}</bdi>`;
+const avUrl=p=>p?.avatar_url?sb.storage.from('avatars').getPublicUrl(p.avatar_url).data.publicUrl:null;
+const av=(p,s='s')=>{const u=avUrl(p);return u?`<div class="av ${s}"><img src="${esc(u)}" alt=""></div>`:`<div class="av ${s}" style="background:${col(p?.username||'x')}">${esc((p?.display_name||'?')[0])}</div>`};
 const tm=d=>new Date(d).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'الآن';if(s<3600)return Math.floor(s/60)+' د';if(s<86400)return Math.floor(s/3600)+' س';return Math.floor(s/86400)+' ي'};
+const PF='id,username,display_name,gender,bio,theme,is_dev,avatar_url,settings';
 function setTheme(){document.body.className=me?.theme==='night'?'th-night':'th-rose'}
-async function loadProfiles(){const{data}=await sb.from('profiles').select('id,username,display_name,gender,bio,theme,is_dev');P={};(data||[]).forEach(p=>P[p.id]=p)}
+async function ensure(ids){ids=[...new Set(ids)].filter(i=>i&&!P[i]);if(!ids.length)return;const{data}=await sb.from('profiles').select(PF).in('id',ids);(data||[]).forEach(p=>P[p.id]=p)}
+function hd(title,{back,acts=''}={}){return `<header class="hd">${back?`<button class="ib" data-back aria-label="رجوع">${ic('back')}</button>`:''}<h1>${esc(title)}</h1><div class="hacts">${acts}</div></header>`}
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session){authView();return}
- await loadProfiles();me=P[session.user.id];if(!me){await sb.auth.signOut();authView();return}
- setTheme();$('#tabs').hidden=false;go('feed')}
+ const{data}=await sb.from('profiles').select(PF).eq('id',session.user.id).maybeSingle();me=data;if(!me){await sb.auth.signOut();authView();return}
+ P[me.id]=me;setTheme();$('#tabs').hidden=false;go('feed')}
 function authView(mode='in',err=''){$('#tabs').hidden=true;let g='female';document.body.className=mode==='up'?'th-rose':'th-neutral';
  view.innerHTML=`<div class="auth"><h1>فيرا</h1><p>${mode==='in'?'ادخل بحسابك':'التسجيل بدعوة فقط'}</p>
- ${mode==='up'?`<input id="inv" placeholder="كود الدعوة" autocomplete="off"><input id="un" placeholder="اسم المستخدم (إنجليزي صغير)" autocomplete="off"><input id="dn" placeholder="الاسم الظاهر"><div class="seg2"><button data-g="female" class="on">بنت</button><button data-g="male">ولد</button></div>`:''}
+ ${mode==='up'?`<input id="inv" placeholder="كود الدعوة" autocomplete="off"><input id="un" placeholder="اسم المستخدم (إنجليزي صغير)" autocomplete="off"><input id="dn" placeholder="الاسم الظاهر" autocomplete="off"><div class="seg2"><button data-g="female" class="on">بنت</button><button data-g="male">ولد</button></div>`:''}
  <input id="em" type="email" placeholder="الإيميل" autocomplete="email"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="${mode==='in'?'current-password':'new-password'}">
  <div class="err">${esc(err)}</div><button class="btn" id="go">${mode==='in'?'دخول':'إنشاء حساب'}</button>
  <a class="lnk" id="sw">${mode==='in'?'عندي دعوة عاوز/ة اسجل':'عندي حساب'}</a></div>`;
@@ -26,36 +33,121 @@ function authView(mode='in',err=''){$('#tabs').hidden=true;let g='female';docume
    r=await sb.auth.signUp({email,password,options:{data:{invite:$('#inv').value.trim(),username,display_name:$('#dn').value.trim()||username,gender:g}}})}
   if(r.error)return authView(mode,r.error.message.includes('invalid invite')||r.error.message.includes('Database error')?'كود الدعوة غير صحيح أو مستخدم':'تعذر: '+r.error.message);
   boot()}}
-const BADGE='<svg class="vb" viewBox="0 0 24 24"><path d="m12 2 2.4 2 3.100-.3 1 3 2.800 1.400-.9 3 .9 3-2.800 1.400-1 3-3.100-.3L12 22l-2.400-2-3.100.3-1-3-2.800-1.400.9-3-.9-3L5.500 5.700l1-3 3.100.3z" fill="var(--ac)"/><path d="m8.500 12 2.600 2.600 4.600-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-async function profile(){view.innerHTML=`<header class="top"><div class="logo">حسابي</div></header><div class="pf">${av(me,'l')}<h2 class="nm2"><span>${esc(me.display_name)}</span>${me.is_dev?BADGE:''}</h2><small><bdi dir="ltr">@${esc(me.username)}</bdi></small>
- <div class="seg2"><button data-t="rose" class="${me.theme==='night'?'':'on'}">وردي</button><button data-t="night" class="${me.theme==='night'?'on':''}">ليلي</button></div>
- <button class="btn" id="so">تسجيل الخروج</button></div>`;
- view.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({theme:b.dataset.t}).eq('id',me.id);me.theme=b.dataset.t;setTheme();profile()});
- $('#so').onclick=async()=>{await sb.auth.signOut();me=null;authView()}}
-function go(t){tab=t;cur&&closeChat();({feed,chats,people,profile}[t])();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t))}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&me)go(b.dataset.go)});
-async function feed(){view.innerHTML=`<header class="top"><div class="logo">فيرا</div><button class="mini" id="so">خروج</button></header><div class="cmp"><input id="pt" placeholder="شنو في بالك؟" maxlength="1000"><button id="pb">نشر</button></div><div id="ps"></div>`;
- $('#so').onclick=async()=>{await sb.auth.signOut();me=null;authView()};
- $('#pb').onclick=async()=>{const body=$('#pt').value.trim();if(!body)return;await sb.from('posts').insert({body});feed()};
- const{data:ps}=await sb.from('posts').select('id,author_id,body,created_at').order('created_at',{ascending:false}).limit(50);
- const{data:ls}=await sb.from('likes').select('post_id,user_id');const{data:cs}=await sb.from('comments').select('post_id');
- $('#ps').innerHTML=(ps||[]).map(p=>{const l=(ls||[]).filter(x=>x.post_id===p.id),mine=l.some(x=>x.user_id===me.id),n=(cs||[]).filter(x=>x.post_id===p.id).length;
-  return `<article class="card post"><div class="post-h">${av(P[p.author_id])}<div><b>${esc(P[p.author_id]?.display_name)}</b><small>${tm(p.created_at)}</small></div></div><p>${esc(p.body)}</p><div class="acts"><button class="act ${mine?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${l.length}</span></button><button class="act" data-cm="${p.id}">${ic('chat')}<span>${n}</span></button></div><div class="cms" id="cm${p.id}" hidden></div></article>`}).join('')||'<div class="empty">ما في منشورات بعد. كن أول واحد.</div>';
- view.querySelectorAll('[data-cm]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.cm,bx=$('#cm'+id);if(!bx.hidden){bx.hidden=true;return}bx.hidden=false;
-  const draw=async()=>{const{data}=await sb.from('comments').select('author_id,body,created_at').eq('post_id',id).order('created_at');
-   bx.innerHTML=(data||[]).map(c=>`<div class="cmt"><b>${esc(P[c.author_id]?.display_name)}</b><span>${esc(c.body)}</span></div>`).join('')+`<form class="cmf"><input maxlength="500" placeholder="اكتب تعليق"><button>${ic('up')}</button></form>`;
+const TABS={feed,chats,notes,profile};
+function go(t){tab=t;stack=[];cur&&closeChat();document.querySelector('.ovl')?.remove();TABS[t]();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));window.scrollTo(0,0)}
+function push(fn){stack.push(fn)}
+function back(){const f=stack.pop();f?f():go(tab)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&me)return go(b.dataset.go);if(e.target.closest('[data-back]'))back();const u=e.target.closest('[data-user]');if(u&&me){e.preventDefault();openUser(u.dataset.user)}});
+const STORY_BG=['linear-gradient(145deg,#ff6a9c,#ffb199)','linear-gradient(145deg,#8b5cf6,#d946ef)','linear-gradient(145deg,#4f46e5,#06b6d4)','linear-gradient(145deg,#f59e0b,#ef4444)','linear-gradient(145deg,#10b981,#3b82f6)','linear-gradient(145deg,#1f2937,#6d28d9)'];
+/* ---------- feed ---------- */
+async function feed(){
+ view.innerHTML=hd('فيرا',{acts:`<button class="ib" id="srch" aria-label="بحث">${ic('search')}</button>`})+`<div class="stories" id="st"></div><div class="cmp card2" id="cmpbox"></div><div id="ps"></div>`;
+ $('#srch').onclick=()=>{push(feed);searchView()};
+ const dev=me.is_dev;let kind='normal';
+ $('#cmpbox').innerHTML=(dev?`<div class="seg3"><button data-k="normal" class="on">منشور عادي</button><button data-k="all">منشور للجميع</button></div>`:'')+`<div class="cmprow"><input id="pt" placeholder="شنو في بالك؟" maxlength="1000"><button class="pbtn" id="pb">نشر</button></div>`;
+ $('#cmpbox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;$('#cmpbox').querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#pb').onclick=async()=>{const body=$('#pt').value.trim();if(!body)return;const{error}=await sb.from('posts').insert({body,kind:dev?kind:'normal'});if(!error)feed()};
+ loadStories();
+ const{data:ps}=await sb.rpc('feed',{p_limit:50});await ensure((ps||[]).map(p=>p.author_id));
+ $('#ps').innerHTML=(ps||[]).map(p=>`<article class="card post"><div class="post-h"><a data-user="${p.author_id}">${av(P[p.author_id])}</a><div class="ph"><a data-user="${p.author_id}">${nm(P[p.author_id])}</a><small>${ago(p.created_at)}${p.kind==='all'?' · <em class="pill">للجميع</em>':''}</small></div></div><p>${esc(p.body)}</p><div class="acts"><button class="act ${p.liked?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${p.likes}</span></button><button class="act" data-cm="${p.id}">${ic('chat')}<span>${p.comments}</span></button></div><div class="cms" id="cm${p.id}" hidden></div></article>`).join('')||'<div class="empty">ما في منشورات بعد. تابع ناس أو أضف أصدقاء.</div>';
+ bindPosts(view)}
+function bindPosts(root){
+ root.querySelectorAll('[data-cm]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.cm,bx=root.querySelector('#cm'+id);if(!bx.hidden){bx.hidden=true;return}bx.hidden=false;
+  const draw=async()=>{const{data}=await sb.from('comments').select('author_id,body,created_at').eq('post_id',id).order('created_at');await ensure((data||[]).map(c=>c.author_id));
+   bx.innerHTML=(data||[]).map(c=>`<div class="cmt"><a data-user="${c.author_id}">${nm(P[c.author_id])}</a><span>${esc(c.body)}</span></div>`).join('')+`<form class="cmf"><input maxlength="500" placeholder="اكتب تعليق"><button aria-label="إرسال">${ic('up')}</button></form>`;
    bx.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=bx.querySelector('input').value.trim();if(!v)return;await sb.from('comments').insert({post_id:id,body:v});draw()}};draw()});
- view.querySelectorAll('[data-lk]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.lk;b.classList.contains('on')?await sb.from('likes').delete().eq('post_id',id).eq('user_id',me.id):await sb.from('likes').insert({post_id:id});feed()})}
-async function people(){const others=Object.values(P).filter(p=>p.id!==me.id);
- view.innerHTML=`<header class="top"><div class="logo">الأعضاء</div></header>`+(others.map(p=>`<div class="pc"><div class="row2">${av(p)}<div style="flex:1"><b>${esc(p.display_name)}${p.is_dev?BADGE:''}</b><small><bdi dir="ltr">@${esc(p.username)}</bdi></small></div><button class="mini" data-dm="${p.id}">مراسلة</button></div></div>`).join('')||'<div class="empty">ما في أعضاء غيرك بعد.</div>');
- view.querySelectorAll('[data-dm]').forEach(b=>b.onclick=async()=>{const{data:id,error}=await sb.rpc('start_dm',{other:b.dataset.dm});if(!error)openChat(id,P[b.dataset.dm])})}
-async function chats(){view.innerHTML=`<header class="top"><div class="logo">المحادثات</div></header><div id="cl"></div>`;
+ root.querySelectorAll('[data-lk]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.lk,on=b.classList.contains('on'),s=b.querySelector('span');
+  on?await sb.from('likes').delete().eq('post_id',id).eq('user_id',me.id):await sb.from('likes').insert({post_id:id});b.classList.toggle('on',!on);s.textContent=+s.textContent+(on?-1:1)})}
+/* ---------- stories ---------- */
+async function loadStories(){
+ const{data}=await sb.from('stories').select('id,author_id,body,bg,created_at').gt('expires_at',new Date().toISOString()).order('created_at');
+ const by={};(data||[]).forEach(s=>(by[s.author_id]??=[]).push(s));await ensure(Object.keys(by));
+ const mine=by[me.id]||[];const others=Object.keys(by).filter(i=>i!==me.id);
+ $('#st').innerHTML=`<button class="sbtn" id="myst">${av(me,'m')}<i class="plus">${ic('plus')}</i><small>قصتي</small></button>`+others.map(i=>`<button class="sbtn ring" data-st="${i}">${av(P[i],'m')}<small>${esc(P[i]?.display_name||'')}</small></button>`).join('');
+ $('#myst').onclick=()=>mine.length?showStories(mine,true):newStory();
+ $('#st').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>showStories(by[b.dataset.st],false))}
+function newStory(){let bg=0;const o=document.createElement('div');o.className='ovl';
+ o.innerHTML=`<div class="sv" style="background:${STORY_BG[0]}"><button class="ib x" id="sx">${ic('x')}</button><textarea id="stxt" maxlength="280" placeholder="اكتب قصتك"></textarea><div class="bgs">${STORY_BG.map((g,i)=>`<button data-bg="${i}" style="background:${g}" class="${i?'':'on'}"></button>`).join('')}</div><button class="btn" id="spost">نشر القصة</button></div>`;
+ document.body.appendChild(o);o.querySelector('#sx').onclick=()=>o.remove();
+ o.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=+b.dataset.bg;o.querySelector('.sv').style.background=STORY_BG[bg];o.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('on',x===b))});
+ o.querySelector('#spost').onclick=async()=>{const body=o.querySelector('#stxt').value.trim();if(!body)return;await sb.from('stories').insert({body,bg});o.remove();loadStories()}}
+async function showStories(list,own){let i=0,tmr;const o=document.createElement('div');o.className='ovl';document.body.appendChild(o);
+ const close=()=>{clearTimeout(tmr);o.remove()};
+ const draw=async()=>{clearTimeout(tmr);const s=list[i];if(!s)return close();const a=P[s.author_id];
+  let viewers='';if(own){const{data}=await sb.from('story_views').select('viewer_id').eq('story_id',s.id);await ensure((data||[]).map(v=>v.viewer_id));viewers=`<div class="vw">${ic('eye')}<span>${(data||[]).length}</span>${(data||[]).map(v=>`<em>${esc(P[v.viewer_id]?.display_name||'')}</em>`).join('')}<button class="mini" id="sdel">حذف</button></div>`}
+  else await sb.from('story_views').insert({story_id:s.id});
+  o.innerHTML=`<div class="sv" style="background:${STORY_BG[s.bg]||STORY_BG[0]}"><div class="bars">${list.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div><div class="sh">${av(a)}<div>${nm(a)}<small>${ago(s.created_at)}</small></div><button class="ib x" id="sx">${ic('x')}</button></div><div class="stx">${esc(s.body)}</div>${viewers}<div class="tap l" id="tl"></div><div class="tap r" id="tr"></div></div>`;
+  o.querySelector('#sx').onclick=close;o.querySelector('#tr').onclick=()=>{i--;if(i<0)i=0;draw()};o.querySelector('#tl').onclick=()=>{i++;draw()};
+  o.querySelector('#sdel')?.addEventListener('click',async()=>{await sb.from('stories').delete().eq('id',s.id);close();loadStories()});
+  tmr=setTimeout(()=>{i++;draw()},5500)};draw()}
+/* ---------- search / user ---------- */
+function searchView(){view.innerHTML=hd('بحث',{back:true})+`<div class="cmp card2"><div class="cmprow"><input id="q" placeholder="اسم المستخدم بالضبط" dir="ltr" autocapitalize="none" autocomplete="off"><button class="pbtn" id="qb">بحث</button></div></div><div id="qr"></div>`;
+ const run=async()=>{const q=$('#q').value.trim();if(q.length<3){$('#qr').innerHTML='<div class="empty">اكتب اسم المستخدم كامل (3 أحرف أو أكثر)</div>';return}
+  const{data}=await sb.rpc('find_user',{uname:q});const u=data?.[0];if(!u){$('#qr').innerHTML='<div class="empty">ما لقيت حساب بهذا الاسم</div>';return}
+  P[u.id]=Object.assign(P[u.id]||{},u);$('#qr').innerHTML=`<a class="pc" data-user="${u.id}">${av(u,'m')}<div class="pcm">${nm(u)}${at(u)}</div></a>`};
+ $('#qb').onclick=run;$('#q').onkeydown=e=>{if(e.key==='Enter')run()}}
+async function openUser(id){if(id===me.id){go('profile');return}
+ const prev=stack.slice();const{data:fr}=await sb.rpc('profile_stats',{uid:id});if(!fr){view.innerHTML=hd('',{back:true})+'<div class="empty">الحساب غير متاح</div>';return}
+ await ensure([id]);const u=P[id];
+ const draw=async()=>{const{data:st}=await sb.rpc('profile_stats',{uid:id});
+  const fb=st.friend==='friends'?`<button class="btn2 on" data-a="unfriend">صديق ${ic('check')}</button>`:st.friend==='pending_out'?`<button class="btn2" data-a="cancel">إلغاء الطلب</button>`:st.friend==='pending_in'?`<button class="btn2 on" data-a="accept">قبول الطلب</button>`:`<button class="btn2" data-a="add">إضافة صديق</button>`;
+  view.innerHTML=hd('',{back:true})+`<div class="pf">${av(u,'l')}<h2>${nm(u)}</h2>${at(u)}${u.bio?`<p class="bio">${esc(u.bio)}</p>`:''}<div class="stats"><div><b>${st.followers}</b><small>متابع</small></div><div><b>${st.following}</b><small>يتابع</small></div></div>
+  <div class="prow"><button class="btn2 ${st.is_following?'':'on'}" data-a="follow">${st.is_following?'إلغاء المتابعة':'متابعة'}</button>${fb}</div><div class="prow"><button class="btn2" data-a="dm">${ic('chat')} مراسلة</button><button class="btn2 dng" data-a="block">حظر</button></div></div>`;
+  view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();go(tab)};
+  view.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;b.disabled=true;
+   if(a==='follow')st.is_following?await sb.from('follows').delete().eq('follower_id',me.id).eq('followed_id',id):await sb.from('follows').insert({followed_id:id});
+   else if(a==='add')await sb.rpc('send_friend_request',{other:id});
+   else if(a==='cancel')await sb.rpc('cancel_friend_request',{other:id});
+   else if(a==='unfriend'){if(confirm('إلغاء الصداقة؟'))await sb.rpc('remove_friend',{other:id})}
+   else if(a==='accept')await sb.rpc('respond_friend_request',{rid:st.req_id,accept:true});
+   else if(a==='block'){if(confirm('حظر هذا الحساب؟')){await sb.from('blocks').insert({blocked:id});return go(tab)}}
+   else if(a==='dm'){const{data:cid,error}=await sb.rpc('start_dm',{other:id});if(!error){tab='chats';document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.go==='chats'));return openChat(cid,u)}b.disabled=false;return}
+   draw()})};
+ draw()}
+/* ---------- notifications ---------- */
+async function notes(){view.innerHTML=hd('الإشعارات')+'<div id="nl"></div>';
+ const{data}=await sb.rpc('notifications');const list=data||[];await ensure(list.map(n=>n.actor));
+ const s=me.settings||{};const on=k=>s['n_'+k]!==false;
+ const T={like:['أعجب بمنشورك','heart','likes'],comment:['علّق على منشورك','chat','comments'],follow:['بدأ يتابعك','user','follows'],friend:['صرتم أصدقاء','check','requests'],request:['أرسل لك طلب صداقة','user','requests']};
+ const rows=list.filter(n=>on(T[n.kind][2])).map(n=>{const p=P[n.actor],t=T[n.kind];return `<div class="nrow">${`<a data-user="${n.actor}">${av(p)}</a>`}<div class="nt"><a data-user="${n.actor}">${nm(p)}</a> <span>${t[0]}</span><small>${ago(n.at)}</small></div>${n.kind==='request'?`<div class="nact"><button class="mini on" data-ok="${n.ref}">قبول</button><button class="mini" data-no="${n.ref}">رفض</button></div>`:`<i class="nic">${ic(t[1])}</i>`}</div>`}).join('');
+ $('#nl').innerHTML=rows||'<div class="empty">ما في إشعارات جديدة</div>';
+ view.querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{await sb.rpc('respond_friend_request',{rid:+(b.dataset.ok||b.dataset.no),accept:!!b.dataset.ok});notes()})}
+/* ---------- chats list ---------- */
+async function chats(){view.innerHTML=hd('المحادثات')+'<div id="cl"></div>';
  const{data:cm}=await sb.from('conversation_members').select('conversation_id,user_id');const by={};(cm||[]).forEach(r=>{(by[r.conversation_id]??=[]).push(r.user_id)});
- const ids=Object.keys(by);let h='';
+ const ids=Object.keys(by);await ensure(ids.map(i=>by[i].find(u=>u!==me.id)));let h='';
  for(const id of ids){const o=P[by[id].find(u=>u!==me.id)];if(!o)continue;const{data:m}=await sb.from('messages').select('body,created_at').eq('conversation_id',id).order('created_at',{ascending:false}).limit(1);
-  h+=`<div class="chat-i" data-open="${id}" data-u="${o.id}">${av(o,'m')}<div class="mid"><b>${esc(o.display_name)}</b><div class="l">${esc(m?.[0]?.body||'ابدأ المحادثة')}</div></div><div class="meta"><span>${m?.[0]?tm(m[0].created_at):''}</span></div></div>`}
- $('#cl').innerHTML=h||'<div class="empty">ما عندك محادثات. افتح الأعضاء وابدأ مراسلة.</div>';
+  h+=`<div class="chat-i" data-open="${id}" data-u="${o.id}">${av(o,'m')}<div class="mid"><b>${nm(o)}</b><div class="l">${esc(m?.[0]?.body||'ابدأ المحادثة')}</div></div><div class="meta"><span>${m?.[0]?tm(m[0].created_at):''}</span></div></div>`}
+ $('#cl').innerHTML=h||'<div class="empty">ما عندك محادثات. افتح حساب شخص وابدأ مراسلة.</div>';
  view.querySelectorAll('[data-open]').forEach(r=>r.onclick=()=>openChat(+r.dataset.open,P[r.dataset.u]))}
+/* ---------- my profile + settings ---------- */
+async function profile(){const{data:st}=await sb.rpc('profile_stats',{uid:me.id});
+ view.innerHTML=hd('حسابي',{acts:`<button class="ib" id="gset" aria-label="الإعدادات">${ic('gear')}</button>`})+`<div class="pf">${av(me,'l')}<h2>${nm(me)}</h2>${at(me)}${me.bio?`<p class="bio">${esc(me.bio)}</p>`:''}<div class="stats"><div><b>${st?.followers??0}</b><small>متابع</small></div><div><b>${st?.following??0}</b><small>يتابع</small></div></div><div class="prow"><button class="btn2 on" id="ed">تعديل الحساب</button></div><div class="priv">${ic('lock')}<span>قائمة أصدقائك خاصة. ما أحد غيرك يشوفها.</span></div></div>`;
+ $('#gset').onclick=()=>{push(profile);settings()};$('#ed').onclick=()=>{push(profile);settings()}}
+function row(t,body){return `<section class="set"><h3>${t}</h3>${body}</section>`}
+async function saveSettings(patch){const s=Object.assign({},me.settings||{},patch);const{error}=await sb.from('profiles').update({settings:s}).eq('id',me.id);if(!error)me.settings=s;return !error}
+function settings(){const s=me.settings||{};const sw=(k,t,def=true)=>`<label class="sw"><span>${t}</span><input type="checkbox" data-s="${k}" ${(s[k]??def)?'checked':''}><i></i></label>`;
+ view.innerHTML=hd('الإعدادات',{back:true})+
+ row('الحساب',`<div class="ed">${av(me,'l')}<label class="mini up">تغيير الصورة<input type="file" id="avf" accept="image/jpeg,image/png,image/webp" hidden></label></div><input class="fi" id="dn" maxlength="40" value="${esc(me.display_name)}" placeholder="الاسم"><input class="fi" id="bio" maxlength="200" value="${esc(me.bio||'')}" placeholder="نبذة قصيرة"><div class="uro">${at(me)}<small>اسم المستخدم ما يتغير</small></div><button class="btn2 on w" id="sv">حفظ</button><div class="err" id="se"></div>`)+
+ row('المظهر',`<div class="seg3"><button data-th="rose" class="${me.theme==='night'?'':'on'}">وردي</button><button data-th="night" class="${me.theme==='night'?'on':''}">بنفسجي</button></div>`)+
+ row('الخصوصية',sw('p_req','من يقدر يرسل لي طلب صداقة (الكل)',true)+sw('p_dm','من يقدر يراسلني (الكل)',true)+`<div class="priv">${ic('lock')}<span>قائمة الأصدقاء خاصة دائماً. الإيميل ما يظهر لأحد.</span></div>`)+
+ row('الإشعارات',sw('n_likes','الإعجابات')+sw('n_comments','التعليقات')+sw('n_follows','المتابعون الجدد')+sw('n_requests','طلبات الصداقة'))+
+ row('الأمان',`<input class="fi" id="np" type="password" placeholder="كلمة مرور جديدة (8 أحرف)" autocomplete="new-password"><button class="btn2 w" id="cp">تغيير كلمة المرور</button><div class="err" id="pe"></div>`)+
+ row('المحظورون','<div id="bl"></div>')+
+ row('الحساب',`<button class="btn2 w" id="so">تسجيل الخروج</button><button class="btn2 dng w" id="dl">طلب حذف الحساب</button><div class="err" id="de"></div>`);
+ view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();back()};
+ $('#sv').onclick=async()=>{const dn=$('#dn').value.trim(),bio=$('#bio').value.trim();if(!dn)return;const{error}=await sb.from('profiles').update({display_name:dn,bio}).eq('id',me.id);$('#se').textContent=error?'تعذر الحفظ':'تم الحفظ';if(!error){me.display_name=dn;me.bio=bio}};
+ $('#avf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576){$('#se').textContent='الصورة أكبر من 1MB';return}const ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';const path=`${me.id}/${Date.now()}.${ext}`;
+  const{error}=await sb.storage.from('avatars').upload(path,f,{contentType:f.type});if(error){$('#se').textContent='تعذر رفع الصورة';return}
+  await sb.from('profiles').update({avatar_url:path}).eq('id',me.id);me.avatar_url=path;settings()};
+ view.querySelectorAll('[data-th]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({theme:b.dataset.th}).eq('id',me.id);me.theme=b.dataset.th;setTheme();settings()});
+ view.querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>saveSettings({[i.dataset.s]:i.checked}));
+ $('#cp').onclick=async()=>{const p=$('#np').value;if(p.length<8){$('#pe').textContent='8 أحرف على الأقل';return}const{error}=await sb.auth.updateUser({password:p});$('#pe').textContent=error?'تعذر التغيير':'تم تغيير كلمة المرور';$('#np').value=''};
+ $('#so').onclick=async()=>{await sb.auth.signOut();me=null;P={};authView()};
+ $('#dl').onclick=async()=>{if(!confirm('تأكيد طلب حذف حسابك؟'))return;const{error}=await sb.from('deletion_requests').upsert({user_id:me.id});$('#de').textContent=error?'تعذر إرسال الطلب':'تم استلام طلب الحذف'};
+ (async()=>{const{data}=await sb.from('blocks').select('blocked');const ids=(data||[]).map(b=>b.blocked);await ensure(ids);
+  $('#bl').innerHTML=ids.map(i=>`<div class="nrow">${av(P[i])}<div class="nt">${nm(P[i])}</div><button class="mini" data-ub="${i}">إلغاء الحظر</button></div>`).join('')||'<div class="empty s">ما حظرت أحد</div>';
+  view.querySelectorAll('[data-ub]').forEach(b=>b.onclick=async()=>{await sb.from('blocks').delete().eq('blocker',me.id).eq('blocked',b.dataset.ub);settings()})})()}
 function rowHtml(m,i){const prev=MS[i-1],next=MS[i+1],mine=m.sender_id===me.id,first=!prev||prev.sender_id!==m.sender_id,last=!next||next.sender_id!==m.sender_id;
  const q=m.reply_to?MS.find(x=>x.id===m.reply_to):null;
  const qh=q?`<button class="quote" data-jump="${q.id}"><i></i><span><b>${q.sender_id===me.id?'أنت':esc(cur.o.display_name)}</b>${esc(q.body)}</span></button>`:'';
@@ -77,7 +169,7 @@ function menu(id){const m=MS.find(x=>x.id===id);const w=$('.chat-wrap');const d=
   if(k){d.remove();await react(id,k.dataset.k)}else if(a){d.remove();if(a.dataset.a==='reply')setReply(id);else{await sb.from('messages').delete().eq('id',id);MS=MS.filter(x=>x.id!==id);paint()}}else if(e.target===d)d.remove()}}
 function setReply(id){replyTo=id;const rb=$('#rbar');if(id==null){rb.hidden=true;return}const m=MS.find(x=>x.id===id);rb.hidden=false;rb.innerHTML=`<i></i><span><b>${m.sender_id===me.id?'أنت':esc(cur.o.display_name)}</b>${esc(m.body)}</span><button type="button" data-cr>${ic('x')}</button>`;rb.querySelector('[data-cr]').onclick=()=>setReply(null);$('#t').focus()}
 async function openChat(id,o){cur={id,o};MS=[];RXS=[];replyTo=null;const w=document.createElement('div');
- w.innerHTML=`<div class="chat-wrap ct-aurora"><div class="chat-top"><button class="icon-btn back" id="bk">${ic('back')}</button><span class="hav">${av(o)}</span><div class="nm"><b>${esc(o.display_name)}</b><small><bdi dir="ltr">@${esc(o.username)}</bdi></small></div></div><div class="msgs" id="msgs"></div><div class="rbar" id="rbar" hidden></div><form class="inp" id="f"><div class="fld"><input id="t" placeholder="اكتب رسالة" autocomplete="off" maxlength="2000"></div><button class="send" type="submit" aria-label="إرسال">${ic('up')}</button></form></div>`;
+ w.innerHTML=`<div class="chat-wrap ct-aurora"><div class="chat-top"><button class="icon-btn back" id="bk">${ic('back')}</button><span class="hav">${av(o)}</span><div class="nm"><b>${nm(o)}</b><small><bdi dir="ltr">@${esc(o.username)}</bdi></small></div></div><div class="msgs" id="msgs"></div><div class="rbar" id="rbar" hidden></div><form class="inp" id="f"><div class="fld"><input id="t" placeholder="اكتب رسالة" autocomplete="off" maxlength="2000"></div><button class="send" type="submit" aria-label="إرسال">${ic('up')}</button></form></div>`;
  document.body.appendChild(w.firstElementChild);$('#bk').onclick=()=>{closeChat();go('chats')};
  $('#f').onsubmit=async e=>{e.preventDefault();const body=$('#t').value.trim();if(!body)return;$('#t').value='';const row={conversation_id:id,body};if(replyTo)row.reply_to=replyTo;setReply(null);const{data}=await sb.from('messages').insert(row).select().single();if(data&&!MS.find(x=>x.id===data.id)){MS.push(data);paint()}};
  const{data}=await sb.from('messages').select('*').eq('conversation_id',id).order('created_at');MS=data||[];paint();$('#msgs').scrollTop=1e6;await refreshRx();
