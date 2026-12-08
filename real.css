@@ -365,3 +365,13 @@ img.em{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;mar
 .chat-i .stk{font-size:12px;margin-inline:5px 0!important;align-self:center;line-height:1}
 .chat-i .stk img.em{width:13px;height:13px;vertical-align:0}
 .chat-i .stk b{font-size:12px;line-height:1;position:static;vertical-align:0}
+#tabs [data-go=chats]{position:relative}
+.tbd{position:absolute;top:6px;inset-inline-end:calc(50% - 22px);min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px var(--bg)}
+.tbd[hidden]{display:none}
+.nbn{position:fixed;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;max-width:460px;margin:0 auto;z-index:90;transform:translateY(-140%);opacity:0;transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s;touch-action:none;cursor:pointer}
+.nbn.on{transform:none;opacity:1}
+.nbi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.nbi .av{width:38px;height:38px;flex:none}
+.nbt{min-width:0;display:grid;gap:1px}
+.nbt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nbt span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
