@@ -351,3 +351,17 @@ img.em{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;mar
 .chat-wrap .nm .stk img.em{width:15px;height:15px}.chat-wrap .nm .stk b{font-size:13px}
 .chat-wrap .nm small{font-size:11.5px}
 .nrow .nt,.nrow .nt .dn{font-size:15px}
+.bgg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 0}
+.bgs{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;padding:0;border:2px solid transparent;background:var(--soft);display:block;contain:paint}
+.bgs i,.bgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.bgs .bgd{background:var(--chatbg,var(--card))}
+.bgs span{position:absolute;inset:auto 0 6px;font-size:10px;color:var(--tx);text-align:center}
+.bgs.sel{border-color:var(--ac)}
+.bgs.sel::after{content:"";position:absolute;inset-inline-end:5px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat}
+/* v66 chat-list name row: smaller badge + streak, centered on the name */
+.chat-i .mid b{display:flex;align-items:center;gap:0;line-height:1.2}
+.chat-i .mid b .dn{display:inline-flex;align-items:center;gap:3px}
+.chat-i .mid b .dn .vb,.chat-i .mid b .dn svg{width:14px!important;height:14px!important;margin:0!important}
+.chat-i .stk{font-size:12px;margin-inline:5px 0!important;align-self:center;line-height:1}
+.chat-i .stk img.em{width:13px;height:13px;vertical-align:0}
+.chat-i .stk b{font-size:12px;line-height:1;position:static;vertical-align:0}
