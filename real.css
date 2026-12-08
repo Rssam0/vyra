@@ -100,3 +100,5 @@ svg:not(.vb):not([width]){}
 .tap{position:absolute;top:90px;bottom:90px;width:40%}.tap.l{left:0}.tap.r{right:0}
 .vw{position:absolute;bottom:24px;inset-inline:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;background:rgba(0,0,0,.35);padding:10px 12px;border-radius:14px;z-index:3}.vw svg{width:18px;height:18px}.vw em{font-style:normal;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:10px}.vw .mini{margin-inline-start:auto}
 .chat-top .nm,.chat-top .dn{font-weight:700}
+
+.pane[hidden]{display:none}.pane{min-height:60vh}
