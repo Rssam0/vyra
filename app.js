@@ -24,16 +24,17 @@ const WV=[6,12,8,16,10,20,14,9,18,12,7,15,11,19,8,13,17,9,12,6,10,14,8,5];
 function voice(m){return `<span class="vn"><button type="button" class="pl">${'<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" fill="currentColor"/></svg>'}</button><span class="wv">${WV.map((h,i)=>`<i style="height:${h}px" class="${i<9?'p':''}"></i>`).join('')}</span><em>${m.voice}</em></span>`}
 function bubble(m,i){
  const prev=MS[i-1],next=MS[i+1];
- const first=!prev||prev.me!==m.me,last=!next||next.me!==m.me;
+ const first=!prev||prev.me!==m.me,last=!next||next.me!==m.me,grp=!!CHATS[st.open].group;
+ const lastMine=m.me&&MS.slice(i+1).every(x=>!x.me);
  const q=m.reply?MS.find(x=>x.id===m.reply):null;
  const qh=q?`<button class="quote" data-jump="${q.id}"><i></i><span><b>${q.me?'أنتِ':esc(PEOPLE[CHATS[st.open].u].name)}</b>${esc(q.text)}</span></button>`:'';
- return `<div class="mrow ${m.me?'me':'th'} ${first?'f':''} ${last?'l':''} ${m.re&&Object.keys(m.re).length?'hasrx':''}" data-id="${m.id}"><span class="swr">${ic('reply')}</span>${!m.me&&last?`<span class="mav">${av(CHATS[st.open].u,'s')}</span>`:(!m.me?'<span class="mav"></span>':'')}<div class="b ${m.me?'me':'th'}" data-msg="${m.id}">${qh}${m.voice?voice(m):`<span class="tx">${esc(m.text)}</span>`}<small>${m.t}${m.me?`<svg class="${m.seen?'seen':''}"><use href="#i-check"/></svg>`:''}</small>${reHtml(m)}</div></div>`}
+ return `<div class="mrow ${m.me?'me':'th'} ${first?'f':''} ${last?'l':''} ${m.re&&Object.keys(m.re).length?'hasrx':''}" data-id="${m.id}"><span class="swr">${ic('reply')}</span>${grp&&!m.me?(last?`<span class="mav">${av(CHATS[st.open].u,'s')}</span>`:'<span class="mav"></span>'):''}<div class="b ${m.me?'me':'th'}" data-msg="${m.id}">${qh}${m.voice?voice(m):`<span class="tx">${esc(m.text)}</span>`}<small>${m.t}</small>${reHtml(m)}</div></div>${lastMine?`<div class="rcpt">${m.seen?'قُرئت':'تم التسليم'} · ${m.t}</div>`:''}`}
 function chatView(i){
  const c=CHATS[i];
- return `<div class="chat-wrap ${st.chat}"><div class="chat-top"><button class="icon-btn back" data-close>${ic('back')}</button>${av(c.u,'s')}<div class="nm"><b>${nm(c.u)}</b><small><i class="on-d"></i>متصل الآن</small></div><span class="strk big">${ic('flame')}${c.streak||''}</span><button class="icon-btn" data-sheet="themes">${ic('palette')}</button></div>
+ return `<div class="chat-wrap ${st.chat}"><div class="chat-top"><button class="icon-btn back" data-close>${ic('back')}</button><span class="hav">${av(c.u,'s')}<i class="on-d"></i></span><div class="nm"><b>${nm(c.u)}</b><small>متصل الآن</small></div><span class="strk big">${ic('flame')}${c.streak||''}</span><button class="icon-btn" data-sheet="themes" aria-label="المظهر">${ic('palette')}</button></div>
  <div class="msgs" id="msgs"><span class="day">اليوم</span>${MS.map(bubble).join('')}<div class="tp" id="tp"><i></i><i></i><i></i></div></div>
  <div class="rbar" id="rbar" hidden></div>
- <form class="inp" id="f"><input id="t" placeholder="اكتبي رسالة" autocomplete="off"><button class="send" type="submit">${ic('send')}</button></form></div>`}
+ <form class="inp" id="f"><button type="button" class="ib" aria-label="إضافة">${ic('plus')}</button><div class="fld"><input id="t" placeholder="اكتبي رسالة" autocomplete="off"><span class="mic">${ic('mic')}</span></div><button class="send" type="submit" aria-label="إرسال">${ic('up')}</button></form></div>`}
 function setReply(id){replyTo=id;const rb=$('#rbar');if(id==null){rb.hidden=true;return}const m=MS.find(x=>x.id===id);rb.hidden=false;
  rb.innerHTML=`<i></i><span><b>${m.me?'أنتِ':esc(PEOPLE[CHATS[st.open].u].name)}</b>${esc(m.text)}</span><button type="button" data-cancel-reply>${ic('x')}</button>`;$('#t').focus()}
 function closeMenu(){document.querySelectorAll('.cm,.cl').forEach(x=>x.remove());document.querySelector('.cm-bg')?.remove();document.querySelectorAll('.b.sel').forEach(b=>b.classList.remove('sel'))}
@@ -59,7 +60,7 @@ function menu(id){
 function toggleRx(id,k){const m=MS.find(x=>x.id===id);m.re=m.re||{};const a=m.re[k]=m.re[k]||[];const ix=a.indexOf('me');ix>=0?a.splice(ix,1):a.push('me');
  for(const kk of Object.keys(m.re))if(kk!==k){const b=m.re[kk],j=b.indexOf('me');if(j>=0)b.splice(j,1)}
  refreshMsgs()}
-function refreshMsgs(){const m=$('#msgs'),sc=m.scrollTop,t=$('#tp');[...m.querySelectorAll('.mrow')].forEach(x=>x.remove());t.insertAdjacentHTML('beforebegin',MS.map(bubble).join(''));m.scrollTop=sc}
+function refreshMsgs(){const m=$('#msgs'),sc=m.scrollTop,t=$('#tp');[...m.querySelectorAll('.mrow,.rcpt')].forEach(x=>x.remove());t.insertAdjacentHTML('beforebegin',MS.map(bubble).join(''));m.scrollTop=sc}
 function notifs(){
  const k={like:'heart',comment:'comment',follow:'user',streak:'flame'};
  return `<header class="top"><div class="logo">الإشعارات</div></header><h3 class="sec">اليوم</h3>`+NOTIFS.map(n=>`<div class="n-i">${av(n.u,'s')}<div><p><b>${nm(n.u)}</b> ${esc(n.text)}</p><small>${n.t}</small></div><span class="ic">${ic(k[n.k])}</span></div>`).join('')}
