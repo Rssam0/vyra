@@ -32,3 +32,8 @@
 .pmedia p{margin:0;font-size:18px;line-height:1.8;word-break:break-word;white-space:pre-wrap}
 .post2 .acts{padding:10px 22px 0}.post2 .cms{padding:0 22px}
 #view{padding-bottom:110px}
+#view .cmp{margin:4px 18px 16px;padding:8px;border-radius:26px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 10%,transparent)}
+#view .cmprow{display:flex;gap:8px;align-items:center}
+#view .cmprow input{flex:1;min-width:0;height:44px;border:0;border-radius:22px;background:transparent;color:var(--tx);font:inherit;font-size:15px;padding:0 14px;outline:0}
+#view .cmprow .pbtn{height:44px;border-radius:22px;border:0;background:var(--ac);color:#fff;font:inherit;font-weight:600;padding:0 20px;cursor:pointer}
+#view .cmp .seg3{display:flex;gap:6px;margin:0 0 8px}#view .cmp .seg3 button{flex:1;height:36px;border-radius:18px;border:0;background:var(--soft);color:var(--mut);font:inherit;font-size:13px}#view .cmp .seg3 button.on{background:var(--ac);color:#fff}
