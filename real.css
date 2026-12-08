@@ -16,3 +16,6 @@
 .cmp{display:flex;gap:8px;margin:0 14px 14px}.cmp input{flex:1;height:46px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ac) 20%,transparent);background:var(--card);padding:0 14px;font:inherit;color:var(--tx);outline:0}
 .cmp button{padding:0 18px;border-radius:16px;background:var(--ac);color:#fff}
 .mini{padding:8px 14px;border-radius:14px;background:var(--soft);color:var(--ac);font-size:13px}
+#tabs[hidden]{display:none}
+#tabs::before{-webkit-mask:none;mask:none}
+#tabs button.on{color:var(--ac)}
