@@ -179,4 +179,4 @@ svg:not(.vb):not([width]){}
 
 .stats .sbt{background:none;border:0;color:inherit;font:inherit;padding:0;display:grid;gap:2px;text-align:right;cursor:pointer}.ulist{padding:6px 12px;display:grid;gap:4px}.ulist .nrow{width:100%;text-align:right;background:none;border:0;color:inherit}
 
-.act.sv{margin-inline-start:auto}.act.sv.on svg{fill:currentColor}.act.sv.on{color:var(--ac)}
+.act.bkm{margin-inline-start:auto}.act.bkm.on svg{fill:currentColor}.act.bkm.on{color:var(--ac)}
