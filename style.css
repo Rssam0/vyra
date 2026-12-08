@@ -196,7 +196,7 @@ h3.sec{margin:6px 18px 8px;font-size:14.5px}
 /* ---- v3: thin line icons + glass tiles ---- */
 svg{stroke-linecap:round;stroke-linejoin:round}
 .icon-btn{width:44px;height:44px;border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 92%,#fff),color-mix(in srgb,var(--ac) 10%,var(--card)));border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--shadow);backdrop-filter:blur(10px)}
-.th-night .icon-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--shadow)}
+.dk .icon-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--shadow)}
 .icon-btn svg{width:20px;height:20px}
 #tabs .fab{background:linear-gradient(145deg,var(--ac2),var(--ac));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 6px color-mix(in srgb,var(--ac) 14%,transparent),0 10px 26px color-mix(in srgb,var(--ac) 55%,transparent)}
 .set svg{width:33px;height:33px;padding:8px;border-radius:12px;background:var(--soft);border:1px solid color-mix(in srgb,var(--ac) 20%,transparent)}
@@ -230,7 +230,7 @@ html,body{overflow-x:hidden}
 @keyframes in{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
 .b.me{background:var(--mine);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 14px rgba(0,0,0,.04),0 6px 18px var(--glow)}
 .b.th{background:var(--theirs);color:var(--tx);border:1px solid color-mix(in srgb,var(--ac) 10%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 12px rgba(0,0,0,.06)}
-.th-night .b.th{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 12px rgba(0,0,0,.25)}
+.dk .b.th{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 12px rgba(0,0,0,.25)}
 .mrow.me .b,.mrow.th .b{border-radius:22px}
 .mrow.me:not(.f) .b{border-start-end-radius:22px;border-start-start-radius:8px}
 .mrow.th:not(.f) .b{border-start-end-radius:8px;border-start-start-radius:22px}
@@ -262,7 +262,7 @@ html,body{overflow-x:hidden}
 .inp .ib{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 90%,#fff),color-mix(in srgb,var(--ac) 10%,var(--card)));border:1px solid color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 14px rgba(0,0,0,.08)}
 .inp .ib svg{width:18.5px;height:18.5px}
 .fld{flex:1;display:flex;align-items:center;gap:8px;height:48px;padding:0 6px 0 16px;border-radius:24px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid color-mix(in srgb,var(--ac) 18%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.08)}
-.th-night .fld{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.3)}
+.dk .fld{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.3)}
 .fld input{flex:1;min-width:0;height:40px;background:transparent;border:0;border-radius:0;padding:0;font-size:14px;color:var(--tx);outline:0}
 .fld input::placeholder{color:var(--mut)}
 .fld .mic{width:34px;height:34px;display:grid;place-items:center;color:var(--mut)}
@@ -278,6 +278,6 @@ html,body{overflow-x:hidden}
 .msgs{scrollbar-width:none}.msgs::-webkit-scrollbar{display:none}
 
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}body:has(.chat-wrap){overflow:hidden}
-.th-night .ct-aurora{--cbg:linear-gradient(160deg,#0f1226,#1a1d45 60%,#2a1d55)}
-.th-night .ct-mint{--cbg:linear-gradient(160deg,#0c1f24,#0f2f3a)}
-.th-night .day{color:var(--mut)}
+.dk .ct-aurora{--cbg:linear-gradient(160deg,#0f1226,#1a1d45 60%,#2a1d55)}
+.dk .ct-mint{--cbg:linear-gradient(160deg,#0c1f24,#0f2f3a)}
+.dk .day{color:var(--mut)}
