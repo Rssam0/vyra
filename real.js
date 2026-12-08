@@ -12,13 +12,13 @@ async function loadProfiles(){const{data}=await sb.from('profiles').select('id,u
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session){authView();return}
  await loadProfiles();me=P[session.user.id];if(!me){await sb.auth.signOut();authView();return}
  setTheme();$('#tabs').hidden=false;go('feed')}
-function authView(mode='in',err=''){$('#tabs').hidden=true;let g='female';
+function authView(mode='in',err=''){document.body.className='th-neutral';$('#tabs').hidden=true;let g='female';
  view.innerHTML=`<div class="auth"><h1>فيرا</h1><p>${mode==='in'?'ادخل بحسابك':'التسجيل بدعوة فقط'}</p>
  ${mode==='up'?`<input id="inv" placeholder="كود الدعوة" autocomplete="off"><input id="un" placeholder="اسم المستخدم (إنجليزي صغير)" autocomplete="off"><input id="dn" placeholder="الاسم الظاهر"><div class="seg2"><button data-g="female" class="on">بنت</button><button data-g="male">ولد</button></div>`:''}
  <input id="em" type="email" placeholder="الإيميل" autocomplete="email"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="${mode==='in'?'current-password':'new-password'}">
  <div class="err">${esc(err)}</div><button class="btn" id="go">${mode==='in'?'دخول':'إنشاء حساب'}</button>
  <a class="lnk" id="sw">${mode==='in'?'عندي دعوة عاوز/ة اسجل':'عندي حساب'}</a></div>`;
- view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;view.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));document.body.className=g==='male'?'th-night':'th-rose'});
+ view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;view.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));void 0});
  $('#sw').onclick=()=>authView(mode==='in'?'up':'in');
  $('#go').onclick=async()=>{const email=$('#em').value.trim(),password=$('#pw').value;let r;
   if(mode==='in')r=await sb.auth.signInWithPassword({email,password});
@@ -31,11 +31,11 @@ async function profile(){view.innerHTML=`<header class="top"><div class="logo">�
  <div class="seg2"><button data-t="rose" class="${me.theme==='night'?'':'on'}">وردي</button><button data-t="night" class="${me.theme==='night'?'on':''}">ليلي</button></div>
  <button class="btn" id="so">تسجيل الخروج</button></div>`;
  view.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({theme:b.dataset.t}).eq('id',me.id);me.theme=b.dataset.t;setTheme();profile()});
- $('#so').onclick=async()=>{await sb.auth.signOut();me=null;document.body.className='th-rose';authView()}}
+ $('#so').onclick=async()=>{await sb.auth.signOut();me=null;authView()}}
 function go(t){tab=t;cur&&closeChat();({feed,chats,people,profile}[t])();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&me)go(b.dataset.go)});
 async function feed(){view.innerHTML=`<header class="top"><div class="logo">فيرا</div><button class="mini" id="so">خروج</button></header><div class="cmp"><input id="pt" placeholder="شنو في بالك؟" maxlength="1000"><button id="pb">نشر</button></div><div id="ps"></div>`;
- $('#so').onclick=async()=>{await sb.auth.signOut();me=null;document.body.className='th-rose';authView()};
+ $('#so').onclick=async()=>{await sb.auth.signOut();me=null;authView()};
  $('#pb').onclick=async()=>{const body=$('#pt').value.trim();if(!body)return;await sb.from('posts').insert({body});feed()};
  const{data:ps}=await sb.from('posts').select('id,author_id,body,created_at').order('created_at',{ascending:false}).limit(50);
  const{data:ls}=await sb.from('likes').select('post_id,user_id');const{data:cs}=await sb.from('comments').select('post_id');
