@@ -26,7 +26,7 @@ async function boot(){const{data:{session}}=await sb.auth.getSession();if(!sessi
  const{data}=await sb.from('profiles').select(PF).eq('id',session.user.id).maybeSingle();me=data;if(!me){await sb.auth.signOut();authView();return}
  P[me.id]=me;MP=!!session.user.user_metadata?.must_change_pw;setTheme();$('#tabs').hidden=false;pwBanner();root.innerHTML='';PANES={};AT={};go('feed');const m=location.hash.match(/^#p(\d+)$/);if(m)openPost(+m[1])}
 async function openPost(id){const{data:p}=await sb.from('posts').select('id,author_id,body,kind,created_at,aud,edited_at,img').eq('id',id).maybeSingle();document.querySelector('.pvw')?.remove();const d=document.createElement('div');d.className='pvw';
- if(!p){d.innerHTML=hd('',{back:true})+'<div class="empty">المنشور غير متاح</div>'}else{await ensure([p.author_id]);await loadSaves();d.innerHTML=hd('منشور',{back:true})+postCard({...p,likes:0,comments:0,liked:false})}
+ if(!p){d.innerHTML=hd('',{back:true})+'<div class="empty">المنشور غير متاح</div>'}else{await ensure([p.author_id]);await loadSaves();const[{data:ls},{data:cs}]=await Promise.all([sb.from('likes').select('user_id').eq('post_id',id),sb.from('comments').select('id').eq('post_id',id)]);d.innerHTML=hd('منشور',{back:true})+postCard({...p,likes:(ls||[]).length,comments:(cs||[]).length,liked:(ls||[]).some(x=>x.user_id===me.id)})}
  document.body.appendChild(d);if(p)bindPosts(d);d.querySelector('[data-back]').onclick=()=>{d.remove();history.replaceState(null,'',location.pathname)}}
 function authView(mode='in',err=''){PANES={};AT={};view=root;$('#tabs').hidden=true;let g='female';document.body.className=mode==='up'?'th-rose':'th-neutral';
  view.innerHTML=`<div class="auth"><h1>فيرا</h1><p>${mode==='in'?'ادخل بحسابك':'التسجيل بدعوة فقط'}</p>
