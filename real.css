@@ -216,3 +216,11 @@ svg:not(.vb):not([width]){}
 .cim{display:block;width:100%;max-width:240px;max-height:300px;min-height:80px;object-fit:cover;border-radius:14px;margin-bottom:4px;background:rgba(255,255,255,.06)}
 .cimb{width:40px;height:40px;flex:none;display:grid;place-items:center;cursor:pointer;color:var(--mut)}.cimb svg{width:22px;height:22px}
 .rd.on{color:#fff;opacity:1}.rd{opacity:.4}
+
+.cimb.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,transparent);border-radius:50%}
+.seal{display:grid;justify-items:center;gap:4px;padding:14px 26px;border:1px dashed color-mix(in srgb,var(--ac) 60%,transparent);border-radius:16px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--tx);font:inherit;cursor:pointer}
+.seal i{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--ac);color:#fff}.seal i svg{width:18px;height:18px}.seal span{font-size:13px;font-weight:600}.seal small{font-size:10px;color:var(--mut)}
+.hmk{display:inline-flex;margin-inline-end:6px;opacity:.7;vertical-align:-3px}.hmk svg{width:13px;height:13px}
+.tx.rvl{animation:rvl .7s ease both}@keyframes rvl{from{opacity:0;transform:scale(.7);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+
+.mdc{color:var(--ac);font-size:11px;font-weight:600}.moodp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.hint{display:block;color:var(--mut);font-size:11px;margin-top:6px}
