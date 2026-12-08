@@ -9,10 +9,12 @@ const BADGE='<svg class="vb" aria-label="مطوّر"><use href="#crest"/></svg>'
 const nm=p=>`<span class="dn">${esc(p?.display_name||'؟')}${p?.is_dev?BADGE:''}</span>`;
 const at=p=>`<bdi dir="ltr" class="un">@${esc(p?.username||'')}</bdi>`;
 const avUrl=p=>p?.avatar_url?sb.storage.from('avatars').getPublicUrl(p.avatar_url).data.publicUrl:null;
+const cvUrl=p=>p?.cover_url?sb.storage.from('avatars').getPublicUrl(p.cover_url).data.publicUrl:null;
+const hero=(u,own,left,right)=>{const c=cvUrl(u);return `<div class="hero"><div class="cover" ${c?`style="background-image:url('${esc(c)}')"`:''}></div><div class="hbt">${left||''}</div><div class="hbt r">${right||''}</div>${own?`<label class="hbtn cm" aria-label="تغيير الغلاف">${ic('cam')}<input type="file" id="cvf" accept="image/jpeg,image/png,image/webp" hidden></label>`:''}<div class="ring">${av(u,'xl')}</div></div>`};
 const av=(p,s='s')=>{const u=avUrl(p);return u?`<div class="av ${s}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></div>`:`<div class="av ${s}" style="background:${col(p?.username||'x')}">${esc((p?.display_name||'?')[0])}</div>`};
 const tm=d=>new Date(d).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
 const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'الآن';if(s<3600)return Math.floor(s/60)+' د';if(s<86400)return Math.floor(s/3600)+' س';return Math.floor(s/86400)+' ي'};
-const PF='id,username,display_name,gender,bio,theme,is_dev,avatar_url,settings';
+const PF='id,username,display_name,gender,bio,theme,is_dev,avatar_url,cover_url,settings';
 function setTheme(){document.body.className=me?.theme==='night'?'th-night':'th-rose'}
 async function ensure(ids){ids=[...new Set(ids)].filter(i=>i&&!P[i]);if(!ids.length)return;const{data}=await sb.from('profiles').select(PF).in('id',ids);(data||[]).forEach(p=>P[p.id]=p)}
 function hd(title,{back,acts=''}={}){return `<header class="hd">${back?`<button class="ib" data-back aria-label="رجوع">${ic('back')}</button>`:''}<h1>${esc(title)}</h1><div class="hacts">${acts}</div></header>`}
@@ -100,8 +102,9 @@ async function openUser(id){if(id===me.id){go('profile');return}
  const{data:gp}=await sb.rpc('get_profile',{uid:id});const u=Object.assign(P[id]||{},gp?.[0]||{});P[id]=u;view.dataset.sub=1;
  const draw=async()=>{const{data:st}=await sb.rpc('profile_stats',{uid:id});
   const fb=st.friend==='friends'?`<button class="btn2 on" data-a="unfriend">صديق ${ic('check')}</button>`:st.friend==='pending_out'?`<button class="btn2" data-a="cancel">إلغاء الطلب</button>`:st.friend==='pending_in'?`<button class="btn2 on" data-a="accept">قبول الطلب</button>`:`<button class="btn2" data-a="add">إضافة صديق</button>`;
-  view.innerHTML=hd('',{back:true})+`<div class="pf">${av(u,'l')}<h2>${nm(u)}</h2>${at(u)}${u.bio?`<p class="bio">${esc(u.bio)}</p>`:''}<div class="stats"><div><b>${st.followers}</b><small>متابع</small></div><div><b>${st.following}</b><small>يتابع</small></div></div>
-  <div class="prow"><button class="btn2 ${st.is_following?'':'on'}" data-a="follow">${st.is_following?'إلغاء المتابعة':'متابعة'}</button>${fb}</div><div class="prow"><button class="btn2" data-a="dm">${ic('chat')} مراسلة</button><button class="btn2 dng" data-a="block">حظر</button></div></div><div id="inf"></div><h3 class="sec">المنشورات</h3><div id="up"></div>`;
+  const fi=st.friend==='friends'?['unfriend','check','صديق']:st.friend==='pending_out'?['cancel','x','إلغاء الطلب']:st.friend==='pending_in'?['accept','check','قبول الطلب']:['add','userplus','إضافة صديق'];
+  view.innerHTML=hd('',{back:true})+`<div class="pfx">${hero(u,false,`<button class="hbtn" data-a="block" aria-label="حظر">${ic('ban')}</button>`)}<div class="pid"><div class="who"><h2>${nm(u)}</h2>${at(u)}</div><div class="stats"><div><b>${st.followers}</b><small>متابعين</small></div><div><b>${st.following}</b><small>أتابعه</small></div></div></div>
+  <div class="prow3"><button class="btn2 w" data-a="dm">${ic('chat')} رسالة</button><button class="btn2 ${st.is_following?'':'on'}" data-a="follow">${st.is_following?'أتابعه':'متابعة'}</button><button class="btn2 sq ${fi[0]==='add'?'':'on'}" data-a="${fi[0]}" aria-label="${fi[2]}" title="${fi[2]}">${ic(fi[1])}</button></div>${u.bio?`<p class="bio2">${esc(u.bio)}</p>`:''}</div><div id="inf"></div><h3 class="sec">المنشورات</h3><div id="up"></div>`;
   sb.rpc('get_profile_info',{uid:id}).then(({data})=>{const e=$('#inf');if(e)e.innerHTML=infoHtml(data?.[0])});userPosts(id,$('#up'));
   view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();go(tab)};
   view.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;b.disabled=true;
@@ -132,7 +135,10 @@ async function chats(){view.innerHTML=hd('المحادثات')+'<div id="cl"></d
  view.querySelectorAll('[data-open]').forEach(r=>r.onclick=()=>openChat(+r.dataset.open,P[r.dataset.u]))}
 /* ---------- my profile + settings ---------- */
 async function profile(){const{data:st}=await sb.rpc('profile_stats',{uid:me.id});
- view.innerHTML=hd('حسابي',{acts:`<button class="ib" id="gset" aria-label="الإعدادات">${ic('gear')}</button>`})+`<div class="pf">${av(me,'l')}<h2>${nm(me)}</h2>${at(me)}${me.bio?`<p class="bio">${esc(me.bio)}</p>`:''}<div class="stats"><div><b>${st?.followers??0}</b><small>متابع</small></div><div><b>${st?.following??0}</b><small>يتابع</small></div></div><div class="prow"><button class="btn2 on" id="ed">تعديل الحساب</button></div><div class="priv">${ic('lock')}<span>قائمة أصدقائك خاصة. ما أحد غيرك يشوفها.</span></div></div><div id="inf"></div><h3 class="sec">منشوراتي</h3><div id="up"></div>`;
+ view.innerHTML=hd('حسابي',{acts:`<button class="ib" id="gset" aria-label="الإعدادات">${ic('gear')}</button>`})+`<div class="pfx">${hero(me,true)}<div class="pid"><div class="who"><h2>${nm(me)}</h2>${at(me)}</div><div class="stats"><div><b>${st?.followers??0}</b><small>متابعين</small></div><div><b>${st?.following??0}</b><small>أتابعه</small></div></div></div>
+ <div class="prow3"><button class="btn2 on w" id="ed">تعديل الحساب</button></div>${me.bio?`<p class="bio2">${esc(me.bio)}</p>`:''}<div class="priv">${ic('lock')}<span>قائمة أصدقائك خاصة. ما أحد غيرك يشوفها.</span></div></div><div id="inf"></div><h3 class="sec">منشوراتي</h3><div id="up"></div>`;
+ $('#cvf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576){alert('الصورة أكبر من 1MB');return}const ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';const path=`${me.id}/cover-${Date.now()}.${ext}`;
+  const{error}=await sb.storage.from('avatars').upload(path,f,{contentType:f.type});if(error)return;await sb.from('profiles').update({cover_url:path}).eq('id',me.id);me.cover_url=path;profile()};
  sb.rpc('get_profile_info',{uid:me.id}).then(({data})=>{const e=$('#inf');if(e)e.innerHTML=infoHtml(data?.[0])});userPosts(me.id,$('#up'));
  $('#gset').onclick=()=>{push(profile);settings()};$('#ed').onclick=()=>{push(profile);settings()}}
 function row(t,body){return `<section class="set"><h3>${t}</h3>${body}</section>`}
