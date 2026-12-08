@@ -45,6 +45,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 const STORY_BG=['linear-gradient(145deg,#ff6a9c,#ffb199)','linear-gradient(145deg,#8b5cf6,#d946ef)','linear-gradient(145deg,#4f46e5,#06b6d4)','linear-gradient(145deg,#f59e0b,#ef4444)','linear-gradient(145deg,#10b981,#3b82f6)','linear-gradient(145deg,#1f2937,#6d28d9)'];
 /* ---------- feed ---------- */
 async function feed(){
+ await loadSaves();
  view.innerHTML=`<header class="hd fh"><div class="ftabs" id="pt2"><button class="on" data-ft="fr">الاصدقاء</button><button data-ft="all">لك</button></div><div class="hacts"><button class="hbn" id="srch" aria-label="بحث">${ic('search')}</button><button class="hbn" data-go="notes" aria-label="الإشعارات">${ic('bell')}</button><button class="hav" data-go="profile" aria-label="حسابي">${av(me,'s')}</button></div></header><div class="stories" id="st"></div><div class="cmp card2" id="cmpbox"></div><div id="ps"></div>`;
  $('#srch').onclick=()=>{push(feed);searchView()};
  const dev=me.is_dev;let kind='normal';
@@ -56,8 +57,9 @@ async function feed(){
  const{data:fs}=await sb.from('friendships').select('user_low,user_high');const FR=new Set((fs||[]).map(r=>r.user_low===me.id?r.user_high:r.user_low));
  const drawP=m=>{const l=(ps||[]).filter(p=>m==='all'||FR.has(p.author_id)||p.author_id===me.id||p.kind==='all');$('#ps').innerHTML=l.map(postCard).join('')||'<div class="empty">ما في منشورات بعد. تابع ناس أو أضف أصدقاء.</div>';bindPosts(view)};
  $('#pt2').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{$('#pt2').querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===b));drawP(b.dataset.ft)});drawP('fr')}
-function postCard(p){return `<article class="post2" data-pid="${p.id}"><div class="post-h"><a data-user="${p.author_id}">${av(P[p.author_id],'m')}</a><div class="ph"><a data-user="${p.author_id}">${nm(P[p.author_id])}</a><small>${ago(p.created_at)}${p.kind==='all'?' · <em class="pill">للجميع</em>':''}</small></div>${p.author_id===me.id?`<button class="dots" data-del="${p.id}" aria-label="حذف المنشور">${ic('trash')}</button>`:''}</div><div class="pmedia"><p>${esc(p.body)}</p></div><div class="acts"><button class="act ${p.liked?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${p.likes}</span></button><button class="act" data-cm="${p.id}">${ic('chat')}<span>${p.comments}</span></button></div><div class="cms" id="cm${p.id}" hidden></div></article>`}
-async function userPosts(uid,into){const{data:ps}=await sb.from('posts').select('id,author_id,body,kind,created_at').eq('author_id',uid).order('created_at',{ascending:false}).limit(20);
+let SV=null;async function loadSaves(){if(SV)return;const{data}=await sb.from('saves').select('post_id');SV=new Set((data||[]).map(r=>r.post_id))}
+function postCard(p){return `<article class="post2" data-pid="${p.id}"><div class="post-h"><a data-user="${p.author_id}">${av(P[p.author_id],'m')}</a><div class="ph"><a data-user="${p.author_id}">${nm(P[p.author_id])}</a><small>${ago(p.created_at)}${p.kind==='all'?' · <em class="pill">للجميع</em>':''}</small></div>${p.author_id===me.id?`<button class="dots" data-del="${p.id}" aria-label="حذف المنشور">${ic('trash')}</button>`:''}</div><div class="pmedia"><p>${esc(p.body)}</p></div><div class="acts"><button class="act ${p.liked?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${p.likes}</span></button><button class="act" data-cm="${p.id}">${ic('chat')}<span>${p.comments}</span></button><button class="act sv ${SV?.has(p.id)?'on':''}" data-sv="${p.id}" aria-label="حفظ">${ic('bookmark')}</button></div><div class="cms" id="cm${p.id}" hidden></div></article>`}
+async function userPosts(uid,into){await loadSaves();const{data:ps}=await sb.from('posts').select('id,author_id,body,kind,created_at').eq('author_id',uid).order('created_at',{ascending:false}).limit(20);
  if(!ps?.length){into.innerHTML='<div class="empty s">لا منشورات بعد</div>';return}const ids=ps.map(p=>p.id);
  const[{data:ls},{data:cs}]=await Promise.all([sb.from('likes').select('post_id,user_id').in('post_id',ids),sb.from('comments').select('post_id').in('post_id',ids)]);await ensure([uid]);
  into.innerHTML=ps.map(p=>{const l=(ls||[]).filter(x=>x.post_id===p.id);return postCard({...p,liked:l.some(x=>x.user_id===me.id),likes:l.length,comments:(cs||[]).filter(x=>x.post_id===p.id).length})}).join('');bindPosts(into)}
@@ -69,6 +71,7 @@ function bindPosts(root){
   const draw=async()=>{const{data}=await sb.from('comments').select('author_id,body,created_at').eq('post_id',id).order('created_at');await ensure((data||[]).map(c=>c.author_id));
    bx.innerHTML=(data||[]).map(c=>`<div class="cmt"><a data-user="${c.author_id}">${nm(P[c.author_id])}</a><span>${esc(c.body)}</span></div>`).join('')+`<form class="cmf"><input maxlength="500" placeholder="اكتب تعليق"><button aria-label="إرسال">${ic('up')}</button></form>`;
    bx.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=bx.querySelector('input').value.trim();if(!v)return;await sb.from('comments').insert({post_id:id,body:v});draw()}};draw()});
+ root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.sv,on=b.classList.contains('on');const{error}=on?await sb.from('saves').delete().eq('post_id',id).eq('user_id',me.id):await sb.from('saves').insert({post_id:id});if(error)return;on?SV.delete(id):SV.add(id);b.classList.toggle('on',!on)});
  root.querySelectorAll('[data-lk]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.lk,on=b.classList.contains('on'),s=b.querySelector('span');
   on?await sb.from('likes').delete().eq('post_id',id).eq('user_id',me.id):await sb.from('likes').insert({post_id:id});b.classList.toggle('on',!on);s.textContent=+s.textContent+(on?-1:1)})}
 /* ---------- stories ---------- */
@@ -140,13 +143,20 @@ async function chats(){view.innerHTML=hd('المحادثات')+'<div id="cl"></d
 /* ---------- my profile + settings ---------- */
 async function profile(){const{data:st}=await sb.rpc('profile_stats',{uid:me.id});
  view.innerHTML=hd('حسابي',{acts:`<button class="ib" id="gset" aria-label="الإعدادات">${ic('gear')}</button>`})+`<div class="pfx">${hero(me,true)}<div class="pid"><div class="who"><h2>${nm(me)}</h2>${at(me)}</div><div class="stats"><button class="sbt" data-ls="followers"><b>${st?.followers??0}</b><small>متابعين</small></button><button class="sbt" data-ls="following"><b>${st?.following??0}</b><small>أتابعه</small></button></div></div>
- <div class="prow3"><button class="btn2 on w" id="ed">تعديل الحساب</button></div>${me.bio?`<p class="bio2">${esc(me.bio)}</p>`:''}<div class="priv">${ic('lock')}<span>قائمة أصدقائك خاصة. ما أحد غيرك يشوفها.</span></div></div><div id="inf"></div><h3 class="sec">منشوراتي</h3><div id="up"></div>`;
+ <div class="prow3"><button class="btn2 on w" id="ed">تعديل الحساب</button><button class="btn2 sq" id="svb" aria-label="المحفوظات">${ic('bookmark')}</button></div>${me.bio?`<p class="bio2">${esc(me.bio)}</p>`:''}<div class="priv">${ic('lock')}<span>قائمة أصدقائك خاصة. ما أحد غيرك يشوفها.</span></div></div><div id="inf"></div><h3 class="sec">منشوراتي</h3><div id="up"></div>`;
  $('#cvf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576){alert('الصورة أكبر من 1MB');return}const ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';const path=`${me.id}/cover-${Date.now()}.${ext}`;
   const{error}=await sb.storage.from('avatars').upload(path,f,{contentType:f.type});if(error)return;await sb.from('profiles').update({cover_url:path}).eq('id',me.id);me.cover_url=path;profile()};
  sb.rpc('get_profile_info',{uid:me.id}).then(({data})=>{const e=$('#inf');if(e)e.innerHTML=infoHtml(data?.[0])});userPosts(me.id,$('#up'));
- view.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{push(profile);userList(b.dataset.ls)});$('#gset').onclick=()=>{push(profile);settings()};$('#ed').onclick=()=>{push(profile);settings()}}
+ view.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{push(profile);userList(b.dataset.ls)});$('#svb').onclick=()=>{push(profile);savedView()};$('#gset').onclick=()=>{push(profile);settings()};$('#ed').onclick=()=>{push(profile);settings()}}
 function row(t,body){return `<section class="set"><h3>${t}</h3>${body}</section>`}
 async function saveSettings(patch){const s=Object.assign({},me.settings||{},patch);const{error}=await sb.from('profiles').update({settings:s}).eq('id',me.id);if(!error)me.settings=s;return !error}
+async function savedView(){view.dataset.sub=1;view.innerHTML=hd('المحفوظات',{back:true})+'<div id="svl"><div class="empty s">...</div></div>';view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();back()};
+ const{data:sv}=await sb.from('saves').select('post_id').order('created_at',{ascending:false}).limit(50);const ids=(sv||[]).map(r=>r.post_id);
+ const{data:ps}=ids.length?await sb.from('posts').select('id,author_id,body,kind,created_at').in('id',ids):{data:[]};const o=Object.fromEntries(ids.map((x,i)=>[x,i]));(ps||[]).sort((a,b)=>o[a.id]-o[b.id]);
+ await ensure((ps||[]).map(p=>p.author_id));await loadSaves();
+ const e=$('#svl');if(!ps?.length){e.innerHTML='<div class="empty s">ما حفظت منشورات بعد</div>';return}
+ e.innerHTML=ps.map(p=>postCard({...p,likes:0,comments:0,liked:false})).join('');
+ e.querySelectorAll('[data-lk],[data-cm],[data-del]').forEach(b=>b.remove());bindPosts?.(e)}
 async function userList(kind){view.dataset.sub=1;const t=kind==='followers'?'المتابعين':'أتابعهم';view.innerHTML=hd(t,{back:true})+'<div class="empty s">...</div>';view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();back()};
  let ids=[];if(kind==='followers'){const{data}=await sb.rpc('my_followers');ids=(data||[]).map(r=>r.id)}else{const{data}=await sb.from('follows').select('followed_id').eq('follower_id',me.id).order('created_at',{ascending:false}).limit(200);ids=(data||[]).map(r=>r.followed_id)}
  await ensure(ids);ids=ids.filter(i=>P[i]);
