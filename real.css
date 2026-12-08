@@ -182,3 +182,4 @@ svg:not(.vb):not([width]){}
 .act.bkm{margin-inline-start:auto}.act.bkm.on svg{fill:currentColor}.act.bkm.on{color:var(--ac)}
 
 .cmt.cmr{margin-inline-start:22px;padding-inline-start:10px;border-inline-start:2px solid color-mix(in srgb,var(--ac) 30%,transparent)}.cmrb{background:none;border:0;color:var(--ac);font:inherit;font-size:11px;margin-inline-start:10px;padding:0;cursor:pointer}.cmrt{font-size:11px;color:var(--ac);padding:4px 2px}
+.cms .cmt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:7px 14px}.cms .cmt span:not(.dn){flex:1;min-width:0;word-break:break-word}.cms .cmrb{margin:0}.cms .cmt.cmr{margin-inline-start:30px;padding-inline-start:10px}.cms .cmrt{padding:2px 14px}
