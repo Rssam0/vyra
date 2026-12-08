@@ -18,7 +18,7 @@ function authView(mode='in',err=''){$('#tabs').hidden=true;let g='female';docume
  <input id="em" type="email" placeholder="الإيميل" autocomplete="email"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="${mode==='in'?'current-password':'new-password'}">
  <div class="err">${esc(err)}</div><button class="btn" id="go">${mode==='in'?'دخول':'إنشاء حساب'}</button>
  <a class="lnk" id="sw">${mode==='in'?'عندي دعوة عاوز/ة اسجل':'عندي حساب'}</a></div>`;
- view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;view.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));void 0});
+ view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;view.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));document.body.className=g==='male'?'th-night':'th-rose'});
  $('#sw').onclick=()=>authView(mode==='in'?'up':'in');
  $('#go').onclick=async()=>{const email=$('#em').value.trim(),password=$('#pw').value;let r;
   if(mode==='in')r=await sb.auth.signInWithPassword({email,password});
