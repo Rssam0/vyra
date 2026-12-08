@@ -196,6 +196,7 @@ function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def
  row('الإشعارات',sw('n_likes','الإعجابات')+sw('n_comments','التعليقات')+sw('n_follows','المتابعون الجدد')+sw('n_requests','طلبات الصداقة'))+
  row('الأمان',`<input class="fi" id="np" type="password" placeholder="كلمة مرور جديدة (8 أحرف)" autocomplete="new-password"><button class="btn2 w" id="cp">تغيير كلمة المرور</button><div class="err" id="pe"></div>`)+
  row('المحظورون','<div id="bl"></div>')+
+ (me.is_dev?row('الإدارة',`<button class="btn2 w" id="rpb">البلاغات</button>`):'')+
  row('الحساب',`<button class="btn2 w" id="so">تسجيل الخروج</button><button class="btn2 dng w" id="dl">طلب حذف الحساب</button><div class="err" id="de"></div>`);
  view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();back()};
  $('#sv').onclick=async()=>{const dn=$('#dn').value.trim(),bio=$('#bio').value.trim();if(!dn)return;const{error}=await sb.from('profiles').update({display_name:dn,bio}).eq('id',me.id);$('#se').textContent=error?'تعذر الحفظ':'تم الحفظ';if(!error){me.display_name=dn;me.bio=bio}};
@@ -205,6 +206,7 @@ function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def
  view.querySelectorAll('[data-th]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({theme:b.dataset.th}).eq('id',me.id);me.theme=b.dataset.th;setTheme();settings()});
  view.querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>saveSettings({[i.dataset.s]:i.checked}));
  $('#cp').onclick=async()=>{const p=$('#np').value;if(p.length<8){$('#pe').textContent='8 أحرف على الأقل';return}const{error}=await sb.auth.updateUser({password:p});$('#pe').textContent=error?'تعذر التغيير':'تم تغيير كلمة المرور';$('#np').value=''};
+ if($('#rpb'))$('#rpb').onclick=()=>{push(settings);reportsView()};
  $('#so').onclick=async()=>{await sb.auth.signOut();me=null;P={};authView()};
  $('#dl').onclick=async()=>{if(!confirm('تأكيد طلب حذف حسابك؟'))return;const{error}=await sb.from('deletion_requests').upsert({user_id:me.id});$('#de').textContent=error?'تعذر إرسال الطلب':'تم استلام طلب الحذف'};
  (async()=>{const{data:pi}=await sb.from('profile_info').select('*').eq('user_id',me.id).maybeSingle();const v=pi?.vis||{};
@@ -246,3 +248,12 @@ function closeChat(){document.querySelector('.chat-wrap')?.remove();chan&&sb.rem
 boot();
 
 document.addEventListener('click',e=>{if(e.target.closest('#addp')&&me){go('feed',true);setTimeout(()=>{const t=document.querySelector('#pt');t&&(t.scrollIntoView({block:'center'}),t.focus())},700)}});
+
+async function reportsView(){view.dataset.sub=1;view.innerHTML=hd('البلاغات',{back:true})+'<div id="rpl"><div class="empty s">...</div></div>';view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();back()};
+ const{data,error}=await sb.rpc('dev_reports');const e=$('#rpl');if(error){e.innerHTML='<div class="empty s">غير مسموح</div>';return}
+ if(!data.length){e.innerHTML='<div class="empty s">ما في بلاغات</div>';return}
+ const SL={new:'جديد',reviewed:'تمت المراجعة',dismissed:'متجاهل'};
+ e.innerHTML=data.map(r=>`<div class="rpc ${r.status}" data-r="${r.id}"><div class="rph"><b>${esc(r.reason)}</b><span class="rps">${SL[r.status]||r.status}</span><small>${ago(r.created_at)}</small></div><div class="rpx">${r.post_id?esc(r.excerpt||''):'<i>المنشور محذوف</i>'}</div><div class="rpm">الكاتب: @${esc(r.author_username||'؟')} · المبلّغ: @${esc(r.reporter_username||'؟')}</div><div class="rpa">${r.status==='new'?`<button class="mini" data-st="reviewed">تمت المراجعة</button><button class="mini" data-st="dismissed">تجاهل</button>`:''}${r.post_id?`<button class="mini dng" data-rm="${r.post_id}">حذف المنشور</button>`:''}</div></div>`).join('');
+ e.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{await sb.rpc('dev_report_set',{rid:+b.closest('[data-r]').dataset.r,st:b.dataset.st});reportsView()});
+ e.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const d=sheetX(`<h4>حذف المنشور نهائياً؟</h4><button class="pmn-i" data-y>${ic('trash')}<span>نعم، احذف</span></button><button class="pmn-i" data-n><span>إلغاء</span></button>`);d.querySelector('[data-n]').onclick=()=>d.remove();d.querySelector('[data-y]').onclick=async()=>{await sb.rpc('dev_remove_post',{pid:+b.dataset.rm});d.remove();reportsView()}});
+                            }
