@@ -26,7 +26,13 @@ function authView(mode='in',err=''){$('#tabs').hidden=true;let g='female';
    r=await sb.auth.signUp({email,password,options:{data:{invite:$('#inv').value.trim(),username,display_name:$('#dn').value.trim()||username,gender:g}}})}
   if(r.error)return authView(mode,r.error.message.includes('invalid invite')||r.error.message.includes('Database error')?'كود الدعوة غير صحيح أو مستخدم':'تعذر: '+r.error.message);
   boot()}}
-function go(t){tab=t;cur&&closeChat();({feed,chats,people}[t])();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t))}
+const BADGE='<svg class="vb" viewBox="0 0 24 24"><path d="m12 2 2.4 2 3.100-.3 1 3 2.800 1.400-.9 3 .9 3-2.800 1.400-1 3-3.100-.3L12 22l-2.400-2-3.100.3-1-3-2.800-1.400.9-3-.9-3L5.500 5.700l1-3 3.100.3z" fill="var(--ac)"/><path d="m8.500 12 2.600 2.600 4.600-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+async function profile(){view.innerHTML=`<header class="top"><div class="logo">حسابي</div></header><div class="pf">${av(me,'l')}<h2>${esc(me.display_name)}${me.is_dev?BADGE:''}</h2><small>@${esc(me.username)}</small>
+ <div class="seg2"><button data-t="rose" class="${me.theme==='night'?'':'on'}">وردي</button><button data-t="night" class="${me.theme==='night'?'on':''}">ليلي</button></div>
+ <button class="btn" id="so">تسجيل الخروج</button></div>`;
+ view.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({theme:b.dataset.t}).eq('id',me.id);me.theme=b.dataset.t;setTheme();profile()});
+ $('#so').onclick=async()=>{await sb.auth.signOut();me=null;document.body.className='th-rose';authView()}}
+function go(t){tab=t;cur&&closeChat();({feed,chats,people,profile}[t])();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&me)go(b.dataset.go)});
 async function feed(){view.innerHTML=`<header class="top"><div class="logo">فيرا</div><button class="mini" id="so">خروج</button></header><div class="cmp"><input id="pt" placeholder="شنو في بالك؟" maxlength="1000"><button id="pb">نشر</button></div><div id="ps"></div>`;
  $('#so').onclick=async()=>{await sb.auth.signOut();me=null;document.body.className='th-rose';authView()};
@@ -37,7 +43,7 @@ async function feed(){view.innerHTML=`<header class="top"><div class="logo">في
   return `<article class="card post"><div class="post-h">${av(P[p.author_id])}<div><b>${esc(P[p.author_id]?.display_name)}</b><small>${tm(p.created_at)}</small></div></div><p>${esc(p.body)}</p><div class="acts"><button class="act ${mine?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${l.length}</span></button><span class="act">${ic('chat')}<span>${n}</span></span></div></article>`}).join('')||'<div class="empty">ما في منشورات بعد. كن أول واحد.</div>';
  view.querySelectorAll('[data-lk]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.lk;b.classList.contains('on')?await sb.from('likes').delete().eq('post_id',id).eq('user_id',me.id):await sb.from('likes').insert({post_id:id});feed()})}
 async function people(){const others=Object.values(P).filter(p=>p.id!==me.id);
- view.innerHTML=`<header class="top"><div class="logo">الأعضاء</div></header>`+(others.map(p=>`<div class="pc"><div class="row2">${av(p)}<div style="flex:1"><b>${esc(p.display_name)}${p.is_dev?'':''}</b><small>@${esc(p.username)}</small></div><button class="mini" data-dm="${p.id}">مراسلة</button></div></div>`).join('')||'<div class="empty">ما في أعضاء غيرك بعد.</div>');
+ view.innerHTML=`<header class="top"><div class="logo">الأعضاء</div></header>`+(others.map(p=>`<div class="pc"><div class="row2">${av(p)}<div style="flex:1"><b>${esc(p.display_name)}${p.is_dev?BADGE:''}</b><small>@${esc(p.username)}</small></div><button class="mini" data-dm="${p.id}">مراسلة</button></div></div>`).join('')||'<div class="empty">ما في أعضاء غيرك بعد.</div>');
  view.querySelectorAll('[data-dm]').forEach(b=>b.onclick=async()=>{const{data:id,error}=await sb.rpc('start_dm',{other:b.dataset.dm});if(!error)openChat(id,P[b.dataset.dm])})}
 async function chats(){view.innerHTML=`<header class="top"><div class="logo">المحادثات</div></header><div id="cl"></div>`;
  const{data:cm}=await sb.from('conversation_members').select('conversation_id,user_id');const by={};(cm||[]).forEach(r=>{(by[r.conversation_id]??=[]).push(r.user_id)});
