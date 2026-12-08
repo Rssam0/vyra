@@ -29,12 +29,12 @@ async function openPost(id){const{data:p}=await sb.from('posts').select('id,auth
 function authView(mode='in',err=''){PANES={};AT={};view=root;$('#tabs').hidden=true;let g='female';document.body.className=mode==='up'?'th-rose':'th-neutral';
  view.innerHTML=`<div class="auth"><h1>فيرا</h1><p>${mode==='in'?'ادخل بحسابك':'التسجيل بدعوة فقط'}</p>
  ${mode==='up'?`<input id="inv" placeholder="كود الدعوة" autocomplete="off"><input id="un" placeholder="اسم المستخدم (إنجليزي صغير)" autocomplete="off"><input id="dn" placeholder="الاسم الظاهر" autocomplete="off"><div class="seg2"><button data-g="female" class="on">بنت</button><button data-g="male">ولد</button></div>`:''}
- <input id="em" type="email" placeholder="الإيميل" autocomplete="email"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="${mode==='in'?'current-password':'new-password'}">
+ <input id="em" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${mode==='in'?'الإيميل أو اسم المستخدم':'الإيميل'}" autocomplete="${mode==='in'?'username':'email'}"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="${mode==='in'?'current-password':'new-password'}">
  <div class="err">${esc(err)}</div><button class="btn" id="go">${mode==='in'?'دخول':'إنشاء حساب'}</button>
  <a class="lnk" id="sw">${mode==='in'?'عندي دعوة عاوز/ة اسجل':'عندي حساب'}</a></div>`;
  view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;view.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));document.body.className=g==='male'?'th-night':'th-rose'});
  $('#sw').onclick=()=>authView(mode==='in'?'up':'in');
- $('#go').onclick=async()=>{const email=$('#em').value.trim(),password=$('#pw').value;let r;
+ $('#go').onclick=async()=>{let email=$('#em').value.trim().toLowerCase().replace(/^@/,'');const password=$('#pw').value;let r;if(mode==='in'&&email&&!email.includes('@'))email=email+'@vyra.app';
   if(mode==='in')r=await sb.auth.signInWithPassword({email,password});
   else{const username=$('#un').value.trim().toLowerCase();if(!/^[a-z0-9_]{1,20}$/.test(username))return authView(mode,'اسم المستخدم: حروف إنجليزية صغيرة وأرقام و _ فقط (1 إلى 20)');
    r=await sb.auth.signUp({email,password,options:{data:{invite:$('#inv').value.trim(),username,display_name:$('#dn').value.trim()||username,gender:g}}})}
