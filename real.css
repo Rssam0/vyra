@@ -279,3 +279,7 @@ body.pw #view{padding-top:34px}
 .th-night.lt .ct-aurora{--cbg:linear-gradient(160deg,#f6f3ff,#e9e1ff 60%,#ddd0ff)}
 
 .dsp{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 7px;margin-inline-start:6px;border-radius:10px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--tx) 10%,transparent)}.dsp[hidden]{display:none}.dsp svg{width:12px;height:12px}
+.gtabs{display:flex;gap:6px;padding:4px 0 10px}.gtabs button{flex:1;height:36px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--tx);font:inherit;font-size:13px;font-weight:600}.gtabs button.on{background:color-mix(in srgb,var(--ac) 22%,transparent);border-color:var(--ac)}
+.stc{display:grid;justify-items:center;gap:4px;padding:6px 14px}.stc i{width:72px;height:72px;color:var(--ac)}.stc i svg{width:72px;height:72px}.stc span{font-size:12px;font-weight:700;opacity:.85}
+.stc.s-heart i{color:#fb7185}.stc.s-like i{color:#60a5fa}.stc.s-smile i{color:#fbbf24}.stc.s-sad i{color:#94a3b8}.stc.s-fire i{color:#fb923c}.stc.s-sparkle i{color:#a78bfa}.stc.s-coffee i{color:#d6a36b}.stc.s-moon i{color:#c4b5fd}
+.gfo.sto.x{}
