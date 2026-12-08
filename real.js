@@ -6,7 +6,8 @@ const RX=['heart','laugh','wow','flame','star','like'];
 let me=null,tab='feed',P={},chan=null,cur=null,MS=[],RXS=[],replyTo=null,stack=[];
 const col=n=>['#ff7aa8','#9a7bff','#ffa24c','#3fc7b0','#5b9bff'][[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%5];
 const BADGE='<svg class="vb" aria-label="مطوّر"><use href="#crest"/></svg>';
-const nm=p=>`<span class="dn">${esc(p?.display_name||'؟')}${p?.is_dev?BADGE:''}</span>`;
+const VB='<svg class="vb vv" aria-label="موثّق"><use href="#vfy"/></svg>';
+const nm=p=>`<span class="dn">${esc(p?.display_name||'؟')}${p?.is_dev?BADGE:''}${p?.verified?VB:''}</span>`;
 const at=p=>`<bdi dir="ltr" class="un">@${esc(p?.username||'')}</bdi>`;
 const avUrl=p=>p?.avatar_url?sb.storage.from('avatars').getPublicUrl(p.avatar_url).data.publicUrl:null;
 const cvUrl=p=>p?.cover_url?sb.storage.from('avatars').getPublicUrl(p.cover_url).data.publicUrl:null;
@@ -14,7 +15,7 @@ const hero=(u,own,left,right)=>{const c=cvUrl(u);return `<div class="hero"><div 
 const av=(p,s='s')=>{const u=avUrl(p);return u?`<div class="av ${s}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></div>`:`<div class="av ${s}" style="background:${col(p?.username||'x')}">${esc((p?.display_name||'?')[0])}</div>`};
 const tm=d=>new Date(d).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
 const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'الآن';if(s<3600)return Math.floor(s/60)+' د';if(s<86400)return Math.floor(s/3600)+' س';return Math.floor(s/86400)+' ي'};
-const PF='id,username,display_name,gender,bio,theme,is_dev,avatar_url,cover_url,settings';
+const PF='id,username,display_name,gender,bio,theme,is_dev,verified,avatar_url,cover_url,settings';
 function setTheme(){document.body.className=me?.theme==='night'?'th-night':'th-rose'}
 async function ensure(ids){ids=[...new Set(ids)].filter(i=>i&&!P[i]);if(!ids.length)return;const{data}=await sb.from('profiles').select(PF).in('id',ids);(data||[]).forEach(p=>P[p.id]=p)}
 function hd(title,{back,acts=''}={}){return `<header class="hd">${back?`<button class="ib" data-back aria-label="رجوع">${ic('back')}</button>`:''}<h1>${esc(title)}</h1><div class="hacts">${acts}</div></header>`}
