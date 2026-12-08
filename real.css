@@ -176,3 +176,5 @@ svg:not(.vb):not([width]){}
 .nic svg,.inf svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 .infbox{display:grid;gap:14px;margin:10px 16px;padding:16px;border-radius:22px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}.infbox .inf{display:flex;gap:12px;align-items:center}.infbox .nic{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);display:grid;place-items:center;flex:none}.infbox .nic svg{width:16.5px;height:16.5px}
+
+.stats .sbt{background:none;border:0;color:inherit;font:inherit;padding:0;display:grid;gap:2px;text-align:right;cursor:pointer}.ulist{padding:6px 12px;display:grid;gap:4px}.ulist .nrow{width:100%;text-align:right;background:none;border:0;color:inherit}
