@@ -308,3 +308,7 @@ body.lt .stk.s1 b{color:#b4531a}body.lt .stk.s2 b{color:#55657a}body.lt .stk.s3 
 .pmn-s.td{max-height:78vh;overflow-y:auto}
 .cmp:not(.ex) .seg3,.cmp:not(.ex) .pbtn,.cmp:not(.ex) .pprev,.cmp:not(.ex) .err{display:none}
 .cmp.card2:not(.ex){padding:8px 10px}
+.chat-i .mid b .stk,.nm b .stk{margin-inline-start:6px;height:20px;padding:0 7px 0 5px;vertical-align:middle}
+.chat-i .mid b .stk svg.flm,.nm b .stk svg.flm{width:14px;height:14px}
+.chat-i .mid b,.nm b{display:flex;align-items:center;min-width:0}
+.chat-i .mid b .dn,.nm b .dn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
