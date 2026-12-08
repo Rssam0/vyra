@@ -291,3 +291,11 @@ body.pw #view{padding-top:34px}
 .vn{display:flex;align-items:center;gap:10px;min-width:190px;padding:2px 2px;--p:0%}.vpl{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:0;background:rgba(255,255,255,.2);color:inherit;flex:none}.vpl svg{width:18px;height:18px}.vn span{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.9}
 .vwv.s{height:22px;flex:1;justify-content:flex-start;gap:3px}.vwv.s u{animation:none;opacity:.5}.vwv.s u:nth-child(1){height:8px}.vwv.s u:nth-child(2){height:16px}.vwv.s u:nth-child(3){height:11px}.vwv.s u:nth-child(4){height:19px}.vwv.s u:nth-child(5){height:9px}.vwv.s u:nth-child(6){height:14px}.vn.on .vwv.s u{opacity:1;animation:vwa 1s ease-in-out infinite}
 .vwv.s u{background:currentColor;width:3px}.vwv.s{min-width:60px}
+.stk{gap:4px;height:24px;padding:0 9px 0 7px;border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--tx) 14%,transparent),color-mix(in srgb,var(--tx) 5%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.25);border:0}
+.stk svg.flm{width:17px;height:17px;flex:none;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.45)) drop-shadow(0 0 3px rgba(255,170,60,.25))}
+.stk.s2 svg.flm{filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.4)) drop-shadow(0 0 3px rgba(200,215,235,.3))}.stk.s3 svg.flm{filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.45)) drop-shadow(0 0 4px rgba(255,200,40,.4))}
+.stk.s1,.stk.s2,.stk.s3{background:linear-gradient(180deg,color-mix(in srgb,var(--tx) 14%,transparent),color-mix(in srgb,var(--tx) 5%,transparent))}
+.stk.s1 b{color:#f0a36b}.stk.s2 b{color:#dbe3ee}.stk.s3 b{color:#fcd34d}
+body.lt .stk{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.12)}body.lt .stk svg.flm{filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.3))}
+body.lt .stk.s1 b{color:#b4531a}body.lt .stk.s2 b{color:#55657a}body.lt .stk.s3 b{color:#a8650a}
+.sdn[data-uid]{cursor:pointer}
