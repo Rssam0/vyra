@@ -17,7 +17,7 @@ function authView(mode='in',err=''){$('#tabs').hidden=true;let g='female';
  ${mode==='up'?`<input id="inv" placeholder="كود الدعوة" autocomplete="off"><input id="un" placeholder="اسم المستخدم (إنجليزي صغير)" autocomplete="off"><input id="dn" placeholder="الاسم الظاهر"><div class="seg2"><button data-g="female" class="on">بنت</button><button data-g="male">ولد</button></div>`:''}
  <input id="em" type="email" placeholder="الإيميل" autocomplete="email"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="${mode==='in'?'current-password':'new-password'}">
  <div class="err">${esc(err)}</div><button class="btn" id="go">${mode==='in'?'دخول':'إنشاء حساب'}</button>
- <a class="lnk" id="sw">${mode==='in'?'عندي دعوة، أبغى أسجل':'عندي حساب'}</a></div>`;
+ <a class="lnk" id="sw">${mode==='in'?'عندي دعوة عاوز/ة اسجل':'عندي حساب'}</a></div>`;
  view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;view.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));document.body.className=g==='male'?'th-night':'th-rose'});
  $('#sw').onclick=()=>authView(mode==='in'?'up':'in');
  $('#go').onclick=async()=>{const email=$('#em').value.trim(),password=$('#pw').value;let r;
