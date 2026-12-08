@@ -276,3 +276,5 @@ html,body{overflow-x:hidden}
 .inp .send svg{transform:none}
 
 .msgs{scrollbar-width:none}.msgs::-webkit-scrollbar{display:none}
+
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}body:has(.chat-wrap){overflow:hidden}
