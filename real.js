@@ -22,7 +22,7 @@ function hd(title,{back,acts=''}={}){return `<header class="hd">${back?`<button 
 function pane(t){if(!PANES[t]){const d=document.createElement('div');d.className='pane';d.hidden=true;root.appendChild(d);PANES[t]=d}return PANES[t]}
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session){authView();return}
  const{data}=await sb.from('profiles').select(PF).eq('id',session.user.id).maybeSingle();me=data;if(!me){await sb.auth.signOut();authView();return}
- P[me.id]=me;setTheme();$('#tabs').hidden=false;root.innerHTML='';PANES={};AT={};go('feed');const m=location.hash.match(/^#p(\d+)$/);if(m)openPost(+m[1])}
+ P[me.id]=me;MP=!!session.user.user_metadata?.must_change_pw;setTheme();$('#tabs').hidden=false;pwBanner();root.innerHTML='';PANES={};AT={};go('feed');const m=location.hash.match(/^#p(\d+)$/);if(m)openPost(+m[1])}
 async function openPost(id){const{data:p}=await sb.from('posts').select('id,author_id,body,kind,created_at,aud,edited_at,img').eq('id',id).maybeSingle();document.querySelector('.pvw')?.remove();const d=document.createElement('div');d.className='pvw';
  if(!p){d.innerHTML=hd('',{back:true})+'<div class="empty">المنشور غير متاح</div>'}else{await ensure([p.author_id]);await loadSaves();d.innerHTML=hd('منشور',{back:true})+postCard({...p,likes:0,comments:0,liked:false})}
  document.body.appendChild(d);if(p)bindPosts(d);d.querySelector('[data-back]').onclick=()=>{d.remove();history.replaceState(null,'',location.pathname)}}
@@ -151,7 +151,7 @@ async function openUser(id){if(id===me.id){go('profile');return}
    draw()})};
  draw()}
 /* ---------- notifications ---------- */
-async function notes(){view.innerHTML=hd('الإشعارات')+'<div id="nl"></div>';
+async function notes(){view.innerHTML=hd('الإشعارات')+(MP?`<button class="pwn" id="pwn"><i>${ic('lock')}</i><span><b>غيّر كلمة المرور</b><small>كلمة مرورك ضعيفة. اختر كلمة أقوى من الإعدادات</small></span></button>`:'')+'<div id="nl"></div>';if(MP)$('#pwn').onclick=goPw;
  const{data}=await sb.rpc('notifications');const list=data||[];await ensure(list.map(n=>n.actor).filter(Boolean));
  const s=me.settings||{};const on=k=>s['n_'+k]!==false;
  const T={like:['أعجب بمنشورك','heart','likes'],comment:['علّق على منشورك','chat','comments'],follow:['بدأ يتابعك','user','follows'],friend:['صرتم أصدقاء','check','requests'],request:['أرسل لك طلب صداقة','user','requests'],rep_del:['تمت المراجعة وتم حذف المنشور المبلغ عنه','flag','requests'],rep_ok:['تمت المراجعة','flag','requests']};
@@ -212,9 +212,9 @@ function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def
  sb.from('moods').select('text').eq('user_id',me.id).maybeSingle().then(({data:d})=>{if(d&&$('#mdi'))$('#mdi').value=d.text});
  view.querySelectorAll('[data-th]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({theme:b.dataset.th}).eq('id',me.id);me.theme=b.dataset.th;setTheme();settings()});
  view.querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>saveSettings({[i.dataset.s]:i.checked}));
- $('#cp').onclick=async()=>{const p=$('#np').value;if(p.length<8){$('#pe').textContent='8 أحرف على الأقل';return}const{error}=await sb.auth.updateUser({password:p});$('#pe').textContent=error?'تعذر التغيير':'تم تغيير كلمة المرور';$('#np').value=''};
+ $('#cp').onclick=async()=>{const p=$('#np').value;if(p.length<8){$('#pe').textContent='8 أحرف على الأقل';return}const{error}=await sb.auth.updateUser({password:p,data:{must_change_pw:false}});if(!error){MP=false;pwBanner()}$('#pe').textContent=error?'تعذر التغيير':'تم تغيير كلمة المرور';$('#np').value=''};
  if($('#rpb'))$('#rpb').onclick=()=>{push(settings);reportsView()};
- $('#so').onclick=async()=>{await sb.auth.signOut();me=null;P={};authView()};
+ $('#so').onclick=async()=>{await sb.auth.signOut();MP=false;pwBanner();me=null;P={};authView()};
  $('#dl').onclick=async()=>{if(!confirm('تأكيد طلب حذف حسابك؟'))return;const{error}=await sb.from('deletion_requests').upsert({user_id:me.id});$('#de').textContent=error?'تعذر إرسال الطلب':'تم استلام طلب الحذف'};
  (async()=>{const{data:pi}=await sb.from('profile_info').select('*').eq('user_id',me.id).maybeSingle();const v=pi?.vis||{};
   const L={everyone:'الكل',friends:'الأصدقاء',me:'أنا فقط'};
@@ -264,7 +264,9 @@ async function openChat(id,o){cur={id,o};if(o.isGroup)await ensure(o.members||[]
   .on('broadcast',{event:'typing'},p=>{if(p.payload?.u===me.id)return;const t=$('#typs');if(!t)return;t.textContent='يكتب...';t.classList.add('typ');clearTimeout(TYT);TYT=setTimeout(()=>{t.innerHTML=subH(o);t.classList.remove('typ')},3000)})
   .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{MS=MS.filter(x=>x.id!==p.old.id);paint()})
   .on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},()=>refreshRx()).subscribe()}
-const GC={};let GT=null;
+const GC={};let GT=null,MP=false;
+function goPw(){go('profile');setTimeout(settings,500)}
+function pwBanner(){document.querySelector('.pwb')?.remove();if(!MP)return;const d=document.createElement('button');d.className='pwb';d.innerHTML=`${ic('lock')}<span>كلمة مرورك ضعيفة. اضغط لتغييرها</span>`;d.onclick=goPw;document.body.appendChild(d)}
 function remT(e){const ms=new Date(e)-Date.now();if(ms<=0)return 'انتهت';const m=Math.ceil(ms/60000);if(m<60)return m+' د';const h=Math.ceil(m/60);if(h<48)return h+' س';return Math.ceil(h/24)+' يوم'}
 function gSub(o){return `<span class="gsb">${o.members.length} أعضاء${o.ends_at?` · ${new Date(o.ends_at)<new Date()?'انتهت الغرفة':'تنتهي بعد '+remT(o.ends_at)}`:''}</span>`}
 function tst(t){document.querySelector('.tst')?.remove();const d=document.createElement('div');d.className='tst';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
