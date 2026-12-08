@@ -299,3 +299,12 @@ body.pw #view{padding-top:34px}
 body.lt .stk{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.12)}body.lt .stk svg.flm{filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.3))}
 body.lt .stk.s1 b{color:#b4531a}body.lt .stk.s2 b{color:#55657a}body.lt .stk.s3 b{color:#a8650a}
 .sdn[data-uid]{cursor:pointer}
+.tdr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.tdc{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,#fff),var(--card));color:var(--tx);font:inherit;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tdc i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}.tdc i svg{width:16px;height:16px}
+.tdc span{flex:1;text-align:start;white-space:nowrap}.tdc b{display:grid;place-items:center;min-width:20px}
+.tdb{min-width:20px;height:20px;padding:0 6px;border-radius:10px;font-size:11px;font-style:normal;display:grid;place-items:center;background:var(--ac);color:#fff}.tdb.dot{min-width:9px;width:9px;height:9px;padding:0;border-radius:50%}
+.tdk svg{width:16px;height:16px;color:var(--ac)}.tdk{font-style:normal;display:grid;place-items:center}
+.pmn-s.td{max-height:78vh;overflow-y:auto}
+.cmp:not(.ex) .seg3,.cmp:not(.ex) .pbtn,.cmp:not(.ex) .pprev,.cmp:not(.ex) .err{display:none}
+.cmp.card2:not(.ex){padding:8px 10px}
