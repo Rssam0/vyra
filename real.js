@@ -12,7 +12,7 @@ async function loadProfiles(){const{data}=await sb.from('profiles').select('id,u
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session){authView();return}
  await loadProfiles();me=P[session.user.id];if(!me){await sb.auth.signOut();authView();return}
  setTheme();$('#tabs').hidden=false;go('feed')}
-function authView(mode='in',err=''){document.body.className='th-neutral';$('#tabs').hidden=true;let g='female';
+function authView(mode='in',err=''){$('#tabs').hidden=true;let g='female';document.body.className=mode==='up'?'th-rose':'th-neutral';
  view.innerHTML=`<div class="auth"><h1>فيرا</h1><p>${mode==='in'?'ادخل بحسابك':'التسجيل بدعوة فقط'}</p>
  ${mode==='up'?`<input id="inv" placeholder="كود الدعوة" autocomplete="off"><input id="un" placeholder="اسم المستخدم (إنجليزي صغير)" autocomplete="off"><input id="dn" placeholder="الاسم الظاهر"><div class="seg2"><button data-g="female" class="on">بنت</button><button data-g="male">ولد</button></div>`:''}
  <input id="em" type="email" placeholder="الإيميل" autocomplete="email"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="${mode==='in'?'current-password':'new-password'}">
