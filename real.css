@@ -340,3 +340,14 @@ img.em{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;mar
 .chat-wrap .b.sel{transform:none;box-shadow:none}
 .olm{align-self:center;margin:4px 0 10px;padding:6px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-size:12px}
 .stk{gap:2px!important}
+/* v64 iOS-like list proportions */
+.chat-i{padding:9px 16px;gap:12px}
+.chat-i .av.m{width:46px;height:46px;font-size:17px;border-width:0;box-shadow:none}
+.chat-i .mid b,.chat-i .mid b .dn{font-size:16px;font-weight:600}
+.chat-i .l{font-size:13.5px;margin-top:1px}
+.chat-i .meta{font-size:12px;gap:4px}
+.chat-i .stk{font-size:13px}.chat-i .stk img.em{width:15px;height:15px}.chat-i .stk b{font-size:13px}
+.chat-wrap .nm b,.chat-wrap .nm b .dn{font-size:16px;font-weight:600}
+.chat-wrap .nm .stk img.em{width:15px;height:15px}.chat-wrap .nm .stk b{font-size:13px}
+.chat-wrap .nm small{font-size:11.5px}
+.nrow .nt,.nrow .nt .dn{font-size:15px}
