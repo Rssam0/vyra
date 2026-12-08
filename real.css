@@ -170,3 +170,4 @@ svg:not(.vb):not([width]){}
 .pid{margin-top:-84px!important}
 .pid{position:relative;z-index:3}
 .pid{align-items:flex-start!important}
+.sv .sh{background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;width:auto!important;animation:none!important;position:absolute!important;top:26px!important;inset-inline:14px!important;z-index:3}
