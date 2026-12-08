@@ -20,11 +20,13 @@ const CHATS = [
   {u:'m', last:'شكراً كتير', time:'السبت', unread:0, streak:2}
 ];
 const MSGS = [
-  {me:false, text:'صباح الخير! جاهزة لمحاضرة اليوم؟', t:'٩:٣٠'},
-  {me:true,  text:'صباح النور. أكتر حاجة خايفة منها المراجعة', t:'٩:٣١', seen:true},
-  {me:false, text:'ما تخافي، عندي ملخصات كاملة', t:'٩:٣٣'},
-  {me:true,  text:'يا سلام! ممكن تبعتيها؟', t:'٩:٣٥', seen:true},
-  {me:false, text:'خلاص نتقابل بكرة بعد المحاضرة', t:'٩:٤٢'}
+  {id:1, me:false, text:'صباح الخير! جاهزة لمحاضرة اليوم؟', t:'٩:٣٠'},
+  {id:2, me:true,  text:'صباح النور. أكتر حاجة خايفة منها المراجعة', t:'٩:٣١', seen:true, re:{heart:['r']}},
+  {id:3, me:false, text:'ما تخافي، عندي ملخصات كاملة', t:'٩:٣٣'},
+  {id:4, me:false, text:'وكمان حليت أسئلة السنوات السابقة', t:'٩:٣٣', re:{star:['me']}},
+  {id:5, me:true,  text:'يا سلام! ممكن تبعتيها؟', t:'٩:٣٥', seen:true, reply:3},
+  {id:6, me:false, voice:'0:14', t:'٩:٤٠', text:'رسالة صوتية'},
+  {id:7, me:false, text:'خلاص نتقابل بكرة بعد المحاضرة', t:'٩:٤٢', reply:5, re:{flame:['me','r']}}
 ];
 const NOTIFS = [
   {u:'r', k:'like', text:'أعجبها منشورك', t:'قبل ٥ دقائق'},
