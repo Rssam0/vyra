@@ -169,3 +169,4 @@ svg:not(.vb):not([width]){}
 #app #tabs::after{display:none!important}
 .pid{margin-top:-84px!important}
 .pid{position:relative;z-index:3}
+.pid{align-items:flex-start!important}
