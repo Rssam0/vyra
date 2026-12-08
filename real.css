@@ -339,3 +339,4 @@ img.em{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;mar
 .chat-wrap .b small{font-size:9px;margin-top:1px;opacity:.65}
 .chat-wrap .b.sel{transform:none;box-shadow:none}
 .olm{align-self:center;margin:4px 0 10px;padding:6px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-size:12px}
+.stk{gap:2px!important}
