@@ -42,7 +42,7 @@ svg:not(.vb):not([width]){}
 #tabs button.on{color:var(--ac);background:var(--soft)}
 #tabs button.on::after{display:none!important}
 .dn{display:inline-flex;align-items:center;gap:5px;font-weight:700}
-.vb{width:18px;height:18px;flex:none;vertical-align:-3px;margin:0;filter:drop-shadow(0 0 4px rgba(221,165,255,.55))}
+.vb{width:18px;height:18px;flex:none;vertical-align:-3px;margin:0;}
 .un{color:var(--mut);font-size:12px;display:inline-block}
 .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .av{overflow:hidden}
