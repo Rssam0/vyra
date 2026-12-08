@@ -50,8 +50,15 @@ async function feed(){
  $('#pb').onclick=async()=>{const body=$('#pt').value.trim();if(!body)return;const{error}=await sb.from('posts').insert({body,kind:dev?kind:'normal'});if(!error)feed()};
  loadStories();
  const{data:ps}=await sb.rpc('feed',{p_limit:30});await ensure((ps||[]).map(p=>p.author_id));
- $('#ps').innerHTML=(ps||[]).map(p=>`<article class="card post"><div class="post-h"><a data-user="${p.author_id}">${av(P[p.author_id])}</a><div class="ph"><a data-user="${p.author_id}">${nm(P[p.author_id])}</a><small>${ago(p.created_at)}${p.kind==='all'?' · <em class="pill">للجميع</em>':''}</small></div></div><p>${esc(p.body)}</p><div class="acts"><button class="act ${p.liked?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${p.likes}</span></button><button class="act" data-cm="${p.id}">${ic('chat')}<span>${p.comments}</span></button></div><div class="cms" id="cm${p.id}" hidden></div></article>`).join('')||'<div class="empty">ما في منشورات بعد. تابع ناس أو أضف أصدقاء.</div>';
+ $('#ps').innerHTML=(ps||[]).map(postCard).join('')||'<div class="empty">ما في منشورات بعد. تابع ناس أو أضف أصدقاء.</div>';
  bindPosts(view)}
+function postCard(p){return `<article class="card post"><div class="post-h"><a data-user="${p.author_id}">${av(P[p.author_id])}</a><div class="ph"><a data-user="${p.author_id}">${nm(P[p.author_id])}</a><small>${ago(p.created_at)}${p.kind==='all'?' · <em class="pill">للجميع</em>':''}</small></div></div><p>${esc(p.body)}</p><div class="acts"><button class="act ${p.liked?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${p.likes}</span></button><button class="act" data-cm="${p.id}">${ic('chat')}<span>${p.comments}</span></button></div><div class="cms" id="cm${p.id}" hidden></div></article>`}
+async function userPosts(uid,into){const{data:ps}=await sb.from('posts').select('id,author_id,body,kind,created_at').eq('author_id',uid).order('created_at',{ascending:false}).limit(20);
+ if(!ps?.length){into.innerHTML='<div class="empty s">لا منشورات بعد</div>';return}const ids=ps.map(p=>p.id);
+ const[{data:ls},{data:cs}]=await Promise.all([sb.from('likes').select('post_id,user_id').in('post_id',ids),sb.from('comments').select('post_id').in('post_id',ids)]);await ensure([uid]);
+ into.innerHTML=ps.map(p=>{const l=(ls||[]).filter(x=>x.post_id===p.id);return postCard({...p,liked:l.some(x=>x.user_id===me.id),likes:l.length,comments:(cs||[]).filter(x=>x.post_id===p.id).length})}).join('');bindPosts(into)}
+const INFO=[['relationship','heart','الحالة الاجتماعية'],['residence','pin','السكن'],['work','briefcase','العمل'],['cv','doc','سيرة ذاتية']];
+function infoHtml(i){const rows=INFO.filter(([k])=>i&&i[k]).map(([k,ico,t])=>`<div class="inf"><i class="nic">${ic(ico)}</i><div><small>${t}</small><span>${esc(i[k])}</span></div></div>`).join('');return rows?`<div class="set infs">${rows}</div>`:''}
 function bindPosts(root){
  root.querySelectorAll('[data-cm]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.cm,bx=root.querySelector('#cm'+id);if(!bx.hidden){bx.hidden=true;return}bx.hidden=false;
   const draw=async()=>{const{data}=await sb.from('comments').select('author_id,body,created_at').eq('post_id',id).order('created_at');await ensure((data||[]).map(c=>c.author_id));
@@ -94,7 +101,8 @@ async function openUser(id){if(id===me.id){go('profile');return}
  const draw=async()=>{const{data:st}=await sb.rpc('profile_stats',{uid:id});
   const fb=st.friend==='friends'?`<button class="btn2 on" data-a="unfriend">صديق ${ic('check')}</button>`:st.friend==='pending_out'?`<button class="btn2" data-a="cancel">إلغاء الطلب</button>`:st.friend==='pending_in'?`<button class="btn2 on" data-a="accept">قبول الطلب</button>`:`<button class="btn2" data-a="add">إضافة صديق</button>`;
   view.innerHTML=hd('',{back:true})+`<div class="pf">${av(u,'l')}<h2>${nm(u)}</h2>${at(u)}${u.bio?`<p class="bio">${esc(u.bio)}</p>`:''}<div class="stats"><div><b>${st.followers}</b><small>متابع</small></div><div><b>${st.following}</b><small>يتابع</small></div></div>
-  <div class="prow"><button class="btn2 ${st.is_following?'':'on'}" data-a="follow">${st.is_following?'إلغاء المتابعة':'متابعة'}</button>${fb}</div><div class="prow"><button class="btn2" data-a="dm">${ic('chat')} مراسلة</button><button class="btn2 dng" data-a="block">حظر</button></div></div>`;
+  <div class="prow"><button class="btn2 ${st.is_following?'':'on'}" data-a="follow">${st.is_following?'إلغاء المتابعة':'متابعة'}</button>${fb}</div><div class="prow"><button class="btn2" data-a="dm">${ic('chat')} مراسلة</button><button class="btn2 dng" data-a="block">حظر</button></div></div><div id="inf"></div><h3 class="sec">المنشورات</h3><div id="up"></div>`;
+  sb.rpc('get_profile_info',{uid:id}).then(({data})=>{const e=$('#inf');if(e)e.innerHTML=infoHtml(data?.[0])});userPosts(id,$('#up'));
   view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();go(tab)};
   view.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;b.disabled=true;
    if(a==='follow')st.is_following?await sb.from('follows').delete().eq('follower_id',me.id).eq('followed_id',id):await sb.from('follows').insert({followed_id:id});
@@ -124,13 +132,15 @@ async function chats(){view.innerHTML=hd('المحادثات')+'<div id="cl"></d
  view.querySelectorAll('[data-open]').forEach(r=>r.onclick=()=>openChat(+r.dataset.open,P[r.dataset.u]))}
 /* ---------- my profile + settings ---------- */
 async function profile(){const{data:st}=await sb.rpc('profile_stats',{uid:me.id});
- view.innerHTML=hd('حسابي',{acts:`<button class="ib" id="gset" aria-label="الإعدادات">${ic('gear')}</button>`})+`<div class="pf">${av(me,'l')}<h2>${nm(me)}</h2>${at(me)}${me.bio?`<p class="bio">${esc(me.bio)}</p>`:''}<div class="stats"><div><b>${st?.followers??0}</b><small>متابع</small></div><div><b>${st?.following??0}</b><small>يتابع</small></div></div><div class="prow"><button class="btn2 on" id="ed">تعديل الحساب</button></div><div class="priv">${ic('lock')}<span>قائمة أصدقائك خاصة. ما أحد غيرك يشوفها.</span></div></div>`;
+ view.innerHTML=hd('حسابي',{acts:`<button class="ib" id="gset" aria-label="الإعدادات">${ic('gear')}</button>`})+`<div class="pf">${av(me,'l')}<h2>${nm(me)}</h2>${at(me)}${me.bio?`<p class="bio">${esc(me.bio)}</p>`:''}<div class="stats"><div><b>${st?.followers??0}</b><small>متابع</small></div><div><b>${st?.following??0}</b><small>يتابع</small></div></div><div class="prow"><button class="btn2 on" id="ed">تعديل الحساب</button></div><div class="priv">${ic('lock')}<span>قائمة أصدقائك خاصة. ما أحد غيرك يشوفها.</span></div></div><div id="inf"></div><h3 class="sec">منشوراتي</h3><div id="up"></div>`;
+ sb.rpc('get_profile_info',{uid:me.id}).then(({data})=>{const e=$('#inf');if(e)e.innerHTML=infoHtml(data?.[0])});userPosts(me.id,$('#up'));
  $('#gset').onclick=()=>{push(profile);settings()};$('#ed').onclick=()=>{push(profile);settings()}}
 function row(t,body){return `<section class="set"><h3>${t}</h3>${body}</section>`}
 async function saveSettings(patch){const s=Object.assign({},me.settings||{},patch);const{error}=await sb.from('profiles').update({settings:s}).eq('id',me.id);if(!error)me.settings=s;return !error}
 function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def=true)=>`<label class="sw"><span>${t}</span><input type="checkbox" data-s="${k}" ${(s[k]??def)?'checked':''}><i></i></label>`;
  view.innerHTML=hd('الإعدادات',{back:true})+
  row('الحساب',`<div class="ed">${av(me,'l')}<label class="mini up">تغيير الصورة<input type="file" id="avf" accept="image/jpeg,image/png,image/webp" hidden></label></div><input class="fi" id="dn" maxlength="40" value="${esc(me.display_name)}" placeholder="الاسم"><input class="fi" id="bio" maxlength="200" value="${esc(me.bio||'')}" placeholder="نبذة قصيرة"><div class="uro">${at(me)}<small>اسم المستخدم ما يتغير</small></div><button class="btn2 on w" id="sv">حفظ</button><div class="err" id="se"></div>`)+
+ row('معلومات إضافية (اختيارية)','<div id="infed"></div>')+
  row('المظهر',`<div class="seg3"><button data-th="rose" class="${me.theme==='night'?'':'on'}">وردي</button><button data-th="night" class="${me.theme==='night'?'on':''}">بنفسجي</button></div>`)+
  row('الخصوصية',sw('p_req','من يقدر يرسل لي طلب صداقة (الكل)',true)+sw('p_dm','من يقدر يراسلني (الكل)',true)+`<div class="priv">${ic('lock')}<span>قائمة الأصدقاء خاصة دائماً. الإيميل ما يظهر لأحد.</span></div>`)+
  row('الإشعارات',sw('n_likes','الإعجابات')+sw('n_comments','التعليقات')+sw('n_follows','المتابعون الجدد')+sw('n_requests','طلبات الصداقة'))+
@@ -147,6 +157,10 @@ function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def
  $('#cp').onclick=async()=>{const p=$('#np').value;if(p.length<8){$('#pe').textContent='8 أحرف على الأقل';return}const{error}=await sb.auth.updateUser({password:p});$('#pe').textContent=error?'تعذر التغيير':'تم تغيير كلمة المرور';$('#np').value=''};
  $('#so').onclick=async()=>{await sb.auth.signOut();me=null;P={};authView()};
  $('#dl').onclick=async()=>{if(!confirm('تأكيد طلب حذف حسابك؟'))return;const{error}=await sb.from('deletion_requests').upsert({user_id:me.id});$('#de').textContent=error?'تعذر إرسال الطلب':'تم استلام طلب الحذف'};
+ (async()=>{const{data:pi}=await sb.from('profile_info').select('*').eq('user_id',me.id).maybeSingle();const v=pi?.vis||{};
+  const L={everyone:'الكل',friends:'الأصدقاء',me:'أنا فقط'};
+  $('#infed').innerHTML=INFO.map(([k,ico,t])=>`<div class="ifr"><label><i class="nic">${ic(ico)}</i>${t}</label>${k==='cv'?`<textarea class="fi ta" data-f="${k}" maxlength="1000" placeholder="اختياري">${esc(pi?.[k]||'')}</textarea>`:`<input class="fi" data-f="${k}" maxlength="${k==='relationship'?40:60}" placeholder="اختياري" value="${esc(pi?.[k]||'')}">`}<select class="vsel" data-v="${k}">${Object.keys(L).map(o=>`<option value="${o}" ${(v[k]||'friends')===o?'selected':''}>${L[o]}</option>`).join('')}</select></div>`).join('')+'<button class="btn2 on w" id="sinf">حفظ المعلومات</button><div class="err" id="ie"></div>';
+  $('#sinf').onclick=async()=>{const row={user_id:me.id,vis:{}};view.querySelectorAll('[data-f]').forEach(e=>row[e.dataset.f]=e.value.trim()||null);view.querySelectorAll('[data-v]').forEach(e=>row.vis[e.dataset.v]=e.value);row.updated_at=new Date().toISOString();const{error}=await sb.from('profile_info').upsert(row);$('#ie').textContent=error?'تعذر الحفظ':'تم الحفظ'}})();
  (async()=>{const{data}=await sb.from('blocks').select('blocked');const ids=(data||[]).map(b=>b.blocked);await ensure(ids);
   $('#bl').innerHTML=ids.map(i=>`<div class="nrow">${av(P[i])}<div class="nt">${nm(P[i])}</div><button class="mini" data-ub="${i}">إلغاء الحظر</button></div>`).join('')||'<div class="empty s">ما حظرت أحد</div>';
   view.querySelectorAll('[data-ub]').forEach(b=>b.onclick=async()=>{await sb.from('blocks').delete().eq('blocker',me.id).eq('blocked',b.dataset.ub);settings()})})()}
