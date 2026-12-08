@@ -139,14 +139,20 @@ async function chats(){view.innerHTML=hd('المحادثات')+'<div id="cl"></d
  view.querySelectorAll('[data-open]').forEach(r=>r.onclick=()=>openChat(+r.dataset.open,P[r.dataset.u]))}
 /* ---------- my profile + settings ---------- */
 async function profile(){const{data:st}=await sb.rpc('profile_stats',{uid:me.id});
- view.innerHTML=hd('حسابي',{acts:`<button class="ib" id="gset" aria-label="الإعدادات">${ic('gear')}</button>`})+`<div class="pfx">${hero(me,true)}<div class="pid"><div class="who"><h2>${nm(me)}</h2>${at(me)}</div><div class="stats"><div><b>${st?.followers??0}</b><small>متابعين</small></div><div><b>${st?.following??0}</b><small>أتابعه</small></div></div></div>
+ view.innerHTML=hd('حسابي',{acts:`<button class="ib" id="gset" aria-label="الإعدادات">${ic('gear')}</button>`})+`<div class="pfx">${hero(me,true)}<div class="pid"><div class="who"><h2>${nm(me)}</h2>${at(me)}</div><div class="stats"><button class="sbt" data-ls="followers"><b>${st?.followers??0}</b><small>متابعين</small></button><button class="sbt" data-ls="following"><b>${st?.following??0}</b><small>أتابعه</small></button></div></div>
  <div class="prow3"><button class="btn2 on w" id="ed">تعديل الحساب</button></div>${me.bio?`<p class="bio2">${esc(me.bio)}</p>`:''}<div class="priv">${ic('lock')}<span>قائمة أصدقائك خاصة. ما أحد غيرك يشوفها.</span></div></div><div id="inf"></div><h3 class="sec">منشوراتي</h3><div id="up"></div>`;
  $('#cvf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1048576){alert('الصورة أكبر من 1MB');return}const ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';const path=`${me.id}/cover-${Date.now()}.${ext}`;
   const{error}=await sb.storage.from('avatars').upload(path,f,{contentType:f.type});if(error)return;await sb.from('profiles').update({cover_url:path}).eq('id',me.id);me.cover_url=path;profile()};
  sb.rpc('get_profile_info',{uid:me.id}).then(({data})=>{const e=$('#inf');if(e)e.innerHTML=infoHtml(data?.[0])});userPosts(me.id,$('#up'));
- $('#gset').onclick=()=>{push(profile);settings()};$('#ed').onclick=()=>{push(profile);settings()}}
+ view.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{push(profile);userList(b.dataset.ls)});$('#gset').onclick=()=>{push(profile);settings()};$('#ed').onclick=()=>{push(profile);settings()}}
 function row(t,body){return `<section class="set"><h3>${t}</h3>${body}</section>`}
 async function saveSettings(patch){const s=Object.assign({},me.settings||{},patch);const{error}=await sb.from('profiles').update({settings:s}).eq('id',me.id);if(!error)me.settings=s;return !error}
+async function userList(kind){view.dataset.sub=1;const t=kind==='followers'?'المتابعين':'أتابعهم';view.innerHTML=hd(t,{back:true})+'<div class="empty s">...</div>';view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();back()};
+ let ids=[];if(kind==='followers'){const{data}=await sb.rpc('my_followers');ids=(data||[]).map(r=>r.id)}else{const{data}=await sb.from('follows').select('followed_id').eq('follower_id',me.id).order('created_at',{ascending:false}).limit(200);ids=(data||[]).map(r=>r.followed_id)}
+ await ensure(ids);ids=ids.filter(i=>P[i]);
+ view.innerHTML=hd(t,{back:true})+'<div class="ulist">'+(ids.map(i=>`<button class="nrow" data-u="${i}">${av(P[i])}<div class="nt">${nm(P[i])}${at(P[i])}</div></button>`).join('')||'<div class="empty s">ما في أحد هنا</div>')+'</div>';
+ view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();back()};
+ view.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{push(()=>userList(kind));openUser(b.dataset.u)})}
 function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def=true)=>`<label class="sw"><span>${t}</span><input type="checkbox" data-s="${k}" ${(s[k]??def)?'checked':''}><i></i></label>`;
  view.innerHTML=hd('الإعدادات',{back:true})+
  row('الحساب',`<div class="ed">${av(me,'l')}<label class="mini up">تغيير الصورة<input type="file" id="avf" accept="image/jpeg,image/png,image/webp" hidden></label></div><input class="fi" id="dn" maxlength="40" value="${esc(me.display_name)}" placeholder="الاسم"><input class="fi" id="bio" maxlength="200" value="${esc(me.bio||'')}" placeholder="نبذة قصيرة"><div class="uro">${at(me)}<small>اسم المستخدم ما يتغير</small></div><button class="btn2 on w" id="sv">حفظ</button><div class="err" id="se"></div>`)+
