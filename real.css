@@ -183,3 +183,10 @@ svg:not(.vb):not([width]){}
 
 .cmt.cmr{margin-inline-start:22px;padding-inline-start:10px;border-inline-start:2px solid color-mix(in srgb,var(--ac) 30%,transparent)}.cmrb{background:none;border:0;color:var(--ac);font:inherit;font-size:11px;margin-inline-start:10px;padding:0;cursor:pointer}.cmrt{font-size:11px;color:var(--ac);padding:4px 2px}
 .cms .cmt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:7px 14px}.cms .cmt span:not(.dn){flex:1;min-width:0;word-break:break-word}.cms .cmrb{margin:0}.cms .cmt.cmr{margin-inline-start:30px;padding-inline-start:10px}.cms .cmrt{padding:2px 14px}
+
+.post2 .acts{display:flex;align-items:center;gap:20px;padding:12px 22px 0}
+.post2 .act{display:inline-flex;align-items:center;gap:6px;padding:4px 0;background:none;border-radius:0;color:var(--mut);font-size:12.5px}
+.post2 .act span{min-width:10px;text-align:start;font-variant-numeric:tabular-nums}
+.post2 .act.on{background:none;color:var(--ac)}.post2 .act.on svg path{fill:none}.post2 .act[data-lk].on svg path{fill:var(--ac)}
+.post2 .act.bkm{margin-inline-start:auto;padding:4px 0}.post2 .act.bkm.on svg path{fill:var(--ac)}
+.pvw{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding-bottom:40px}
