@@ -212,3 +212,7 @@ svg:not(.vb):not([width]){}
 #typs.typ{color:var(--ac)}
 .cfl{display:flex;align-items:center;gap:5px;min-height:18px;color:var(--mut)}.cfl svg{width:13px;height:13px}.cfl .mutx{display:none}
 .ubd{min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 5px}.ubd.mu{background:var(--mut)}
+
+.cim{display:block;width:100%;max-width:240px;max-height:300px;min-height:80px;object-fit:cover;border-radius:14px;margin-bottom:4px;background:rgba(255,255,255,.06)}
+.cimb{width:40px;height:40px;flex:none;display:grid;place-items:center;cursor:pointer;color:var(--mut)}.cimb svg{width:22px;height:22px}
+.rd.on{color:#fff;opacity:1}.rd{opacity:.4}
