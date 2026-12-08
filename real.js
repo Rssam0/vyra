@@ -68,9 +68,12 @@ function infoHtml(i){const rows=INFO.filter(([k])=>i&&i[k]).map(([k,ico,t])=>`<d
 function bindPosts(root){
  root.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف المنشور؟'))return;const{error}=await sb.from('posts').delete().eq('id',+b.dataset.del);if(error)alert('تعذر الحذف');else b.closest('.post2').remove()});
  root.querySelectorAll('[data-cm]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.cm,bx=root.querySelector('#cm'+id);if(!bx.hidden){bx.hidden=true;return}bx.hidden=false;
-  const draw=async()=>{const{data}=await sb.from('comments').select('author_id,body,created_at').eq('post_id',id).order('created_at');await ensure((data||[]).map(c=>c.author_id));
-   bx.innerHTML=(data||[]).map(c=>`<div class="cmt"><a data-user="${c.author_id}">${nm(P[c.author_id])}</a><span>${esc(c.body)}</span></div>`).join('')+`<form class="cmf"><input maxlength="500" placeholder="اكتب تعليق"><button aria-label="إرسال">${ic('up')}</button></form>`;
-   bx.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=bx.querySelector('input').value.trim();if(!v)return;await sb.from('comments').insert({post_id:id,body:v});draw()}};draw()});
+  let rp=null;const draw=async()=>{const{data}=await sb.from('comments').select('id,author_id,body,created_at,parent_id').eq('post_id',id).order('created_at');await ensure((data||[]).map(c=>c.author_id));
+   const top=(data||[]).filter(c=>!c.parent_id),kids=pid=>(data||[]).filter(c=>c.parent_id===pid);
+   const row=(c,sub)=>`<div class="cmt ${sub?'cmr':''}"><a data-user="${c.author_id}">${nm(P[c.author_id])}</a><span>${esc(c.body)}</span>${sub?'':`<button class="cmrb" data-rp="${c.id}">رد</button>`}</div>`;
+   bx.innerHTML=top.map(c=>row(c,false)+kids(c.id).map(k=>row(k,true)).join('')).join('')+`<div class="cmrt" hidden></div><form class="cmf"><input maxlength="500" placeholder="اكتب تعليق"><button aria-label="إرسال">${ic('up')}</button></form>`;
+   bx.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{rp=+b.dataset.rp;const c=top.find(x=>x.id===rp);const t=bx.querySelector('.cmrt');t.hidden=false;t.textContent='رد على '+(P[c.author_id]?.display_name||'');bx.querySelector('input').focus()});
+   bx.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=bx.querySelector('input').value.trim();if(!v)return;await sb.from('comments').insert({post_id:id,body:v,parent_id:rp});rp=null;draw()}};draw()});
  root.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.sv,on=b.classList.contains('on');const{error}=on?await sb.from('saves').delete().eq('post_id',id).eq('user_id',me.id):await sb.from('saves').insert({post_id:id});if(error)return;on?SV.delete(id):SV.add(id);b.classList.toggle('on',!on)});
  root.querySelectorAll('[data-lk]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.lk,on=b.classList.contains('on'),s=b.querySelector('span');
   on?await sb.from('likes').delete().eq('post_id',id).eq('user_id',me.id):await sb.from('likes').insert({post_id:id});b.classList.toggle('on',!on);s.textContent=+s.textContent+(on?-1:1)})}
