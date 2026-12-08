@@ -16,7 +16,9 @@ const av=(p,s='s')=>{const u=avUrl(p);return u?`<div class="av ${s}"><img src="$
 const tm=d=>new Date(d).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
 const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'الآن';if(s<3600)return Math.floor(s/60)+' د';if(s<86400)return Math.floor(s/3600)+' س';return Math.floor(s/86400)+' ي'};
 const PF='id,username,display_name,gender,bio,theme,is_dev,verified,avatar_url,cover_url,settings';
-function setTheme(){document.body.className=me?.theme==='night'?'th-night':'th-rose'}
+function isDark(){const m=me?.settings?.mode;if(m==='dark')return true;if(m==='light')return false;if(m==='auto')return matchMedia('(prefers-color-scheme: dark)').matches;return me?.theme==='night'}
+function setTheme(){document.body.className=(me?.theme==='night'?'th-night':'th-rose')+(isDark()?' dk':' lt')}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{me&&setTheme()})}catch(e){}
 async function ensure(ids){ids=[...new Set(ids)].filter(i=>i&&!P[i]);if(!ids.length)return;const{data}=await sb.from('profiles').select(PF).in('id',ids);(data||[]).forEach(p=>P[p.id]=p)}
 function hd(title,{back,acts=''}={}){return `<header class="hd">${back?`<button class="ib" data-back aria-label="رجوع">${ic('back')}</button>`:''}<h1>${esc(title)}</h1><div class="hacts">${acts}</div></header>`}
 function pane(t){if(!PANES[t]){const d=document.createElement('div');d.className='pane';d.hidden=true;root.appendChild(d);PANES[t]=d}return PANES[t]}
@@ -32,7 +34,7 @@ function authView(mode='in',err=''){PANES={};AT={};view=root;$('#tabs').hidden=t
  <input id="em" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${mode==='in'?'الإيميل أو اسم المستخدم':'الإيميل'}" autocomplete="${mode==='in'?'username':'email'}"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="${mode==='in'?'current-password':'new-password'}">
  <div class="err">${esc(err)}</div><button class="btn" id="go">${mode==='in'?'دخول':'إنشاء حساب'}</button>
  <a class="lnk" id="sw">${mode==='in'?'عندي دعوة عاوز/ة اسجل':'عندي حساب'}</a></div>`;
- view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;view.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));document.body.className=g==='male'?'th-night':'th-rose'});
+ view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;view.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));document.body.className=g==='male'?'th-night dk':'th-rose lt'});
  $('#sw').onclick=()=>authView(mode==='in'?'up':'in');
  $('#go').onclick=async()=>{let email=$('#em').value.trim().toLowerCase().replace(/^@/,'');const password=$('#pw').value;let r;if(mode==='in'&&email&&!email.includes('@'))email=email+'@vyra.app';
   if(mode==='in')r=await sb.auth.signInWithPassword({email,password});
@@ -195,6 +197,7 @@ function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def
  row('الحساب',`<div class="ed">${av(me,'l')}<label class="mini up">تغيير الصورة<input type="file" id="avf" accept="image/jpeg,image/png,image/webp" hidden></label></div><input class="fi" id="dn" maxlength="40" value="${esc(me.display_name)}" placeholder="الاسم"><input class="fi" id="bio" maxlength="200" value="${esc(me.bio||'')}" placeholder="نبذة قصيرة"><div class="uro">${at(me)}<small>اسم المستخدم ما يتغير</small></div><button class="btn2 on w" id="sv">حفظ</button><div class="err" id="se"></div>`)+
  row('معلومات إضافية (اختيارية)','<div id="infed"></div>')+
  row('حالتي',`<div class="moodp" id="mdp">${['رايق','مشغول','محتاج هدوء','في المود','تعبان'].map(x=>`<button class="mini" data-md="${x}">${x}</button>`).join('')}</div><input class="fi" id="mdi" maxlength="40" placeholder="اكتب حالتك (40 حرف)"><button class="btn2 on w" id="mds">حفظ الحالة</button><div class="err" id="mde"></div><small class="hint">تظهر لأصدقائك فقط داخل المحادثات</small>`)+
+ row('الوضع',`<div class="seg3">${[['light','فاتح'],['dark','داكن'],['auto','تلقائي']].map(([k,t])=>`<button data-md="${k}" class="${(s.mode||(me.theme==='night'?'dark':'light'))===k?'on':''}">${t}</button>`).join('')}</div>`)+
  row('المظهر',`<div class="seg3"><button data-th="rose" class="${me.theme==='night'?'':'on'}">وردي</button><button data-th="night" class="${me.theme==='night'?'on':''}">بنفسجي</button></div>`)+
  row('الخصوصية',sw('p_req','من يقدر يرسل لي طلب صداقة (الكل)',true)+sw('p_dm','من يقدر يراسلني (الكل)',true)+`<div class="priv">${ic('lock')}<span>قائمة الأصدقاء خاصة دائماً. الإيميل ما يظهر لأحد.</span></div>`)+
  row('الإشعارات',sw('n_likes','الإعجابات')+sw('n_comments','التعليقات')+sw('n_follows','المتابعون الجدد')+sw('n_requests','طلبات الصداقة'))+
@@ -210,6 +213,7 @@ function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def
  view.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{$('#mdi').value=b.dataset.md});
  $('#mds').onclick=async()=>{const{error}=await sb.rpc('set_mood',{t:$('#mdi').value});$('#mde').textContent=error?'تعذر الحفظ':'تم الحفظ';$('#mde').style.color=error?'':'#22c55e'};
  sb.from('moods').select('text').eq('user_id',me.id).maybeSingle().then(({data:d})=>{if(d&&$('#mdi'))$('#mdi').value=d.text});
+ view.querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{await saveSettings({mode:b.dataset.md});setTheme();settings()});
  view.querySelectorAll('[data-th]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({theme:b.dataset.th}).eq('id',me.id);me.theme=b.dataset.th;setTheme();settings()});
  view.querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>saveSettings({[i.dataset.s]:i.checked}));
  $('#cp').onclick=async()=>{const p=$('#np').value;if(p.length<8){$('#pe').textContent='8 أحرف على الأقل';return}const{error}=await sb.auth.updateUser({password:p,data:{must_change_pw:false}});if(!error){MP=false;pwBanner()}$('#pe').textContent=error?'تعذر التغيير':'تم تغيير كلمة المرور';$('#np').value=''};
