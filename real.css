@@ -235,3 +235,4 @@ svg:not(.vb):not([width]){}
 .lmh2{position:absolute;top:22px;inset-inline:14px;display:flex;align-items:center;gap:10px;z-index:3}.lmh2>div{flex:1}.lmh2 small{display:block;font-size:11px;color:rgba(255,255,255,.7)}.lmh2 .ib.x{position:static}
 .lmimg{width:100%;height:100vh;object-fit:contain}.lmtx{position:absolute;inset:0;display:grid;place-items:center;padding:60px 28px;text-align:center;font-size:24px;line-height:1.6;font-weight:600;background:linear-gradient(160deg,color-mix(in srgb,var(--ac) 40%,#000),#000)}.lmtx.cap{inset:auto 0 40px 0;background:rgba(0,0,0,.55);font-size:16px;padding:14px 20px}
 .lmview .tap{position:absolute;top:70px;bottom:0;width:50%;z-index:2}.lmview .tap.l{left:0}.lmview .tap.r{right:0}
+.lmo{background:#07050f}.lmv .av{width:100%;height:100%;border-radius:50%}.lmv .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}.lmh2>div:not(.av){flex:1}.lmh2 .av{width:40px;height:40px;flex:none}
