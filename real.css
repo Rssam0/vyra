@@ -375,3 +375,15 @@ img.em{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;mar
 .nbt{min-width:0;display:grid;gap:1px}
 .nbt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nbt span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxm{color:var(--mut)}.rxm svg{width:20px!important;height:20px!important}
+.emS{padding-bottom:12px}
+.emp{display:grid;gap:8px;grid-template-rows:auto auto 1fr}
+.emq{height:38px;font-size:14px}
+.emt{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.emt button{flex:none;width:38px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mut)}
+.emt button.on{background:var(--soft)}
+.emt img.em{width:22px;height:22px;margin:0}.emt svg{width:20px;height:20px}
+.emg{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
+.emb{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;padding:0;content-visibility:auto;contain-intrinsic-size:40px}
+.emb:active{background:var(--soft)}
+.emb img.em{width:28px;height:28px;margin:0}
