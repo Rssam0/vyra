@@ -180,3 +180,5 @@ svg:not(.vb):not([width]){}
 .stats .sbt{background:none;border:0;color:inherit;font:inherit;padding:0;display:grid;gap:2px;text-align:right;cursor:pointer}.ulist{padding:6px 12px;display:grid;gap:4px}.ulist .nrow{width:100%;text-align:right;background:none;border:0;color:inherit}
 
 .act.bkm{margin-inline-start:auto}.act.bkm.on svg{fill:currentColor}.act.bkm.on{color:var(--ac)}
+
+.cmt.cmr{margin-inline-start:22px;padding-inline-start:10px;border-inline-start:2px solid color-mix(in srgb,var(--ac) 30%,transparent)}.cmrb{background:none;border:0;color:var(--ac);font:inherit;font-size:11px;margin-inline-start:10px;padding:0;cursor:pointer}.cmrt{font-size:11px;color:var(--ac);padding:4px 2px}
