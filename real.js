@@ -49,7 +49,7 @@ const STORY_BG=['linear-gradient(145deg,#ff6a9c,#ffb199)','linear-gradient(145de
 /* ---------- feed ---------- */
 async function feed(){
  await loadSaves();
- view.innerHTML=`<header class="hd fh"><div class="ftabs" id="pt2"><button class="on" data-ft="fr">الاصدقاء</button><button data-ft="all">لك</button></div><div class="hacts"><button class="hbn" id="srch" aria-label="بحث">${ic('search')}</button><button class="hbn" data-go="notes" aria-label="الإشعارات">${ic('bell')}</button><button class="hav" data-go="profile" aria-label="حسابي">${av(me,'s')}</button></div></header><div class="stories" id="st"></div><div class="cmp card2" id="cmpbox"></div><div id="ps"></div>`;
+ view.innerHTML=`<header class="hd fh"><div class="ftabs" id="pt2"><button class="on" data-ft="fr">الاصدقاء</button><button data-ft="all">لك</button></div><div class="hacts"><button class="hbn" id="srch" aria-label="بحث">${ic('search')}</button><button class="hbn" data-go="notes" aria-label="الإشعارات">${ic('bell')}</button><button class="hav" data-go="profile" aria-label="حسابي">${av(me,'s')}</button></div></header><div class="stories" id="st"></div><div class="lmh" id="lmh"></div><div class="cmp card2" id="cmpbox"></div><div id="ps"></div>`;
  $('#srch').onclick=()=>{push(feed);searchView()};
  const dev=me.is_dev;let kind='normal';
  $('#cmpbox').innerHTML=(dev?`<div class="seg3"><button data-k="normal" class="on">منشور عادي</button><button data-k="all">منشور للجميع</button></div>`:'')+`<div class="cmprow"><input id="pt" placeholder="شنو في بالك؟" maxlength="1000"><label class="ib pimb" aria-label="صورة">${ic('image')}<input type="file" id="pif" accept="image/jpeg,image/png,image/webp" hidden></label><button class="pbtn" id="pb">نشر</button></div><div class="pprev" id="ppv" hidden></div><div class="err" id="pe2"></div>`;
@@ -57,7 +57,7 @@ async function feed(){
  $('#cmpbox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;$('#cmpbox').querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b))});
  $('#pb').onclick=async()=>{const body=$('#pt').value.trim();if(!body&&!pfile)return;let img=null;if(pfile){const ext=pfile.type==='image/png'?'png':pfile.type==='image/webp'?'webp':'jpg';img=`${me.id}/${Date.now()}.${ext}`;const{error:ue}=await sb.storage.from('pimg').upload(img,pfile,{contentType:pfile.type});if(ue){$('#pe2').textContent='تعذر رفع الصورة';return}}
   const{error}=await sb.from('posts').insert({body,kind:dev?kind:'normal',img});if(!error)feed();else $('#pe2').textContent='تعذر النشر'};
- loadStories();
+ loadStories();loadLamha();
  const{data:ps}=await sb.rpc('feed',{p_limit:30});await ensure((ps||[]).map(p=>p.author_id));
  const{data:fs}=await sb.from('friendships').select('user_low,user_high');const FR=new Set((fs||[]).map(r=>r.user_low===me.id?r.user_high:r.user_low));
  const drawP=m=>{const l=(ps||[]).filter(p=>m==='all'||FR.has(p.author_id)||p.author_id===me.id||p.kind==='all');$('#ps').innerHTML=l.map(postCard).join('')||'<div class="empty">ما في منشورات بعد. تابع ناس أو أضف أصدقاء.</div>';bindPosts(view)};
@@ -276,3 +276,23 @@ async function reportsView(){view.dataset.sub=1;view.innerHTML=hd('البلاغ�
 
 const SIGN={};async function hydrateImgs(){const l=[...document.querySelectorAll('img[data-im]:not([src]),img[data-ci]:not([src])')];for(const i of l){const k=i.dataset.im||i.dataset.ci;const bk=i.dataset.im?'pimg':'cimg';if(!SIGN[bk+k]){const{data}=await sb.storage.from(bk).createSignedUrl(k,3600);SIGN[bk+k]=data?.signedUrl}if(SIGN[bk+k])i.src=SIGN[bk+k]}}
 new MutationObserver(()=>{clearTimeout(hydrateImgs.t);hydrateImgs.t=setTimeout(hydrateImgs,60)}).observe(document.body,{childList:true,subtree:true});
+
+async function loadLamha(){const e=$('#lmh');if(!e)return;
+ const{data}=await sb.from('lamhat').select('id,author_id,body,img,created_at').gt('expires_at',new Date().toISOString()).order('created_at');
+ const by={};(data||[]).forEach(s=>(by[s.author_id]??=[]).push(s));await ensure(Object.keys(by));
+ const mine=by[me.id]||[];const others=Object.keys(by).filter(i=>i!==me.id);
+ e.innerHTML=`<div class="lmt"><b>لمحة</b><small>للأصدقاء فقط · تختفي بعد 24 ساعة</small></div><div class="lmr"><button class="lmc" id="lmme"><div class="lmv ${mine.length?'on':''}">${mine.length?av(me,'m'):`<i>${ic('cam')}</i>`}</div><small>${mine.length?'لمحتي':'أضف لمحة'}</small></button>`+others.map(i=>`<button class="lmc" data-lm="${i}"><div class="lmv on">${av(P[i],'m')}</div><small>${esc(P[i]?.display_name||'')}</small></button>`).join('')+'</div>';
+ $('#lmme').onclick=()=>mine.length?showLamha(mine,true):newLamha();
+ e.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>showLamha(by[b.dataset.lm],false))}
+function newLamha(){let f=null;const o=document.createElement('div');o.className='ovl lmo';
+ o.innerHTML=`<div class="lmw"><button class="ib x" id="lmx" aria-label="إغلاق">${ic('x')}</button><h3>لمحة جديدة</h3><label class="lmpick" id="lmpv"><i>${ic('image')}</i><span>اختر صورة (اختياري)</span><input type="file" id="lmf" accept="image/jpeg,image/png,image/webp" hidden></label><input class="fi" id="lmt" maxlength="140" placeholder="سطر واحد (140 حرف)"><div class="err" id="lme"></div><button class="btn" id="lmp">نشر اللمحة</button></div>`;
+ document.body.appendChild(o);o.querySelector('#lmx').onclick=()=>o.remove();
+ o.querySelector('#lmf').onchange=e=>{const x=e.target.files[0];if(!x)return;if(x.size>1048576){o.querySelector('#lme').textContent='الصورة أكبر من 1MB';e.target.value='';return}f=x;o.querySelector('#lmpv').innerHTML=`<img src="${URL.createObjectURL(x)}" alt="">`};
+ o.querySelector('#lmp').onclick=async()=>{const body=o.querySelector('#lmt').value.trim()||null;if(!body&&!f){o.querySelector('#lme').textContent='اكتب سطر أو اختر صورة';return}let img=null;if(f){const ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';img=`${me.id}/${Date.now()}.${ext}`;const{error:ue}=await sb.storage.from('lamha').upload(img,f,{contentType:f.type});if(ue){o.querySelector('#lme').textContent='تعذر رفع الصورة';return}}
+  const{error}=await sb.from('lamhat').insert({body,img});if(error){o.querySelector('#lme').textContent='تعذر النشر';return}o.remove();loadLamha()}}
+async function showLamha(list,own){let i=0,tmr;const o=document.createElement('div');o.className='ovl lmo';document.body.appendChild(o);const close=()=>{clearTimeout(tmr);o.remove()};
+ const draw=async()=>{clearTimeout(tmr);const s=list[i];if(!s)return close();const a=P[s.author_id];let u='';if(s.img){const{data}=await sb.storage.from('lamha').createSignedUrl(s.img,600);u=data?.signedUrl||''}
+  o.innerHTML=`<div class="lmw lmview"><div class="bars">${list.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div><div class="lmh2">${av(a)}<div>${nm(a)}<small>${ago(s.created_at)}</small></div>${own?`<button class="mini dng" id="lmd">حذف</button>`:''}<button class="ib x" id="lmx" aria-label="إغلاق">${ic('x')}</button></div>${u?`<img class="lmimg" src="${esc(u)}" alt="">`:''}${s.body?`<div class="lmtx ${u?'cap':''}">${esc(s.body)}</div>`:''}<div class="tap l" id="tl"></div><div class="tap r" id="tr"></div></div>`;
+  o.querySelector('#lmx').onclick=close;o.querySelector('#tr').onclick=()=>{i=Math.max(0,i-1);draw()};o.querySelector('#tl').onclick=()=>{i++;draw()};
+  if(own)o.querySelector('#lmd').onclick=async()=>{await sb.from('lamhat').delete().eq('id',s.id);if(s.img)await sb.storage.from('lamha').remove([s.img]);close();loadLamha()};
+  tmr=setTimeout(()=>{i++;draw()},6000)};draw()}
