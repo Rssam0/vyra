@@ -262,3 +262,9 @@ svg:not(.vb):not([width]){}
 
 body.pw #view{padding-top:34px}
 .gpick .sel .gck svg{color:#fff}
+
+.chc{background:var(--card);border-radius:22px;padding:14px;box-shadow:var(--shadow);margin-top:4px}
+.cht{display:flex;align-items:center;gap:12px}.cht i{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:grid;place-items:center;flex:none}.cht i svg{width:20px;height:20px}.cht b{font-size:14px;display:block}.cht small{font-size:11px;color:var(--mut)}
+.chq{margin:10px 2px 4px;font-size:17px;font-weight:700;line-height:1.5}.chb{margin-top:8px}
+.chr{display:flex;gap:10px;overflow-x:auto;margin-top:12px;padding-bottom:2px}.chi{flex:none;width:76px;display:grid;gap:4px;justify-items:center;background:none;border:0;color:var(--tx);font:inherit}.chi img,.chi .chn{width:76px;height:76px;border-radius:18px;object-fit:cover;background:var(--soft);display:block}.chi small{font-size:10.5px;color:var(--mut);max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chv{display:grid;gap:12px;justify-items:center}.chv img{width:100%;max-height:60vh;object-fit:contain;border-radius:18px}.chvn{display:flex;align-items:center;gap:10px;color:#fff}.chv p{margin:0;color:rgba(255,255,255,.7);font-size:13px}
