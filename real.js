@@ -44,7 +44,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 const STORY_BG=['linear-gradient(145deg,#ff6a9c,#ffb199)','linear-gradient(145deg,#8b5cf6,#d946ef)','linear-gradient(145deg,#4f46e5,#06b6d4)','linear-gradient(145deg,#f59e0b,#ef4444)','linear-gradient(145deg,#10b981,#3b82f6)','linear-gradient(145deg,#1f2937,#6d28d9)'];
 /* ---------- feed ---------- */
 async function feed(){
- view.innerHTML=hd('فيرا',{acts:`<button class="ib" id="srch" aria-label="بحث">${ic('search')}</button>`})+`<div class="stories" id="st"></div><div class="ptabs" id="pt2"><button class="on" data-ft="all">للجميع</button><button data-ft="fr">الأصدقاء</button></div><div class="cmp card2" id="cmpbox"></div><div id="ps"></div>`;
+ view.innerHTML=`<header class="hd fh"><div class="ftabs" id="pt2"><button class="on" data-ft="fr">الاصدقاء</button><button data-ft="all">لك</button></div><div class="hacts"><button class="hbn" id="srch" aria-label="بحث">${ic('search')}</button><button class="hbn" data-go="notes" aria-label="الإشعارات">${ic('bell')}</button><button class="hav" data-go="profile" aria-label="حسابي">${av(me,'s')}</button></div></header><div class="stories" id="st"></div><div class="cmp card2" id="cmpbox"></div><div id="ps"></div>`;
  $('#srch').onclick=()=>{push(feed);searchView()};
  const dev=me.is_dev;let kind='normal';
  $('#cmpbox').innerHTML=(dev?`<div class="seg3"><button data-k="normal" class="on">منشور عادي</button><button data-k="all">منشور للجميع</button></div>`:'')+`<div class="cmprow"><input id="pt" placeholder="شنو في بالك؟" maxlength="1000"><button class="pbtn" id="pb">نشر</button></div>`;
@@ -53,9 +53,9 @@ async function feed(){
  loadStories();
  const{data:ps}=await sb.rpc('feed',{p_limit:30});await ensure((ps||[]).map(p=>p.author_id));
  const{data:fs}=await sb.from('friendships').select('user_low,user_high');const FR=new Set((fs||[]).map(r=>r.user_low===me.id?r.user_high:r.user_low));
- const drawP=m=>{const l=(ps||[]).filter(p=>m==='all'||FR.has(p.author_id)||p.author_id===me.id);$('#ps').innerHTML=l.map(postCard).join('')||'<div class="empty">ما في منشورات بعد. تابع ناس أو أضف أصدقاء.</div>';bindPosts(view)};
- $('#pt2').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{$('#pt2').querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===b));drawP(b.dataset.ft)});drawP('all')}
-function postCard(p){return `<article class="card post"><div class="post-h"><a data-user="${p.author_id}">${av(P[p.author_id])}</a><div class="ph"><a data-user="${p.author_id}">${nm(P[p.author_id])}</a><small>${ago(p.created_at)}${p.kind==='all'?' · <em class="pill">للجميع</em>':''}</small></div></div><p>${esc(p.body)}</p><div class="acts"><button class="act ${p.liked?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${p.likes}</span></button><button class="act" data-cm="${p.id}">${ic('chat')}<span>${p.comments}</span></button></div><div class="cms" id="cm${p.id}" hidden></div></article>`}
+ const drawP=m=>{const l=(ps||[]).filter(p=>m==='all'||FR.has(p.author_id)||p.author_id===me.id||p.kind==='all');$('#ps').innerHTML=l.map(postCard).join('')||'<div class="empty">ما في منشورات بعد. تابع ناس أو أضف أصدقاء.</div>';bindPosts(view)};
+ $('#pt2').querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{$('#pt2').querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===b));drawP(b.dataset.ft)});drawP('fr')}
+function postCard(p){return `<article class="post2" data-pid="${p.id}"><div class="post-h"><a data-user="${p.author_id}">${av(P[p.author_id],'m')}</a><div class="ph"><a data-user="${p.author_id}">${nm(P[p.author_id])}</a><small>${ago(p.created_at)}${p.kind==='all'?' · <em class="pill">للجميع</em>':''}</small></div>${p.author_id===me.id?`<button class="dots" data-del="${p.id}" aria-label="حذف المنشور">${ic('trash')}</button>`:''}</div><div class="pmedia"><p>${esc(p.body)}</p></div><div class="acts"><button class="act ${p.liked?'on':''}" data-lk="${p.id}">${ic('heart')}<span>${p.likes}</span></button><button class="act" data-cm="${p.id}">${ic('chat')}<span>${p.comments}</span></button></div><div class="cms" id="cm${p.id}" hidden></div></article>`}
 async function userPosts(uid,into){const{data:ps}=await sb.from('posts').select('id,author_id,body,kind,created_at').eq('author_id',uid).order('created_at',{ascending:false}).limit(20);
  if(!ps?.length){into.innerHTML='<div class="empty s">لا منشورات بعد</div>';return}const ids=ps.map(p=>p.id);
  const[{data:ls},{data:cs}]=await Promise.all([sb.from('likes').select('post_id,user_id').in('post_id',ids),sb.from('comments').select('post_id').in('post_id',ids)]);await ensure([uid]);
@@ -63,6 +63,7 @@ async function userPosts(uid,into){const{data:ps}=await sb.from('posts').select(
 const INFO=[['relationship','heart','الحالة الاجتماعية'],['residence','pin','السكن'],['work','briefcase','العمل'],['cv','doc','سيرة ذاتية']];
 function infoHtml(i){const rows=INFO.filter(([k])=>i&&i[k]).map(([k,ico,t])=>`<div class="inf"><i class="nic">${ic(ico)}</i><div><small>${t}</small><span>${esc(i[k])}</span></div></div>`).join('');return rows?`<div class="set infs">${rows}</div>`:''}
 function bindPosts(root){
+ root.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف المنشور؟'))return;const{error}=await sb.from('posts').delete().eq('id',+b.dataset.del);if(error)alert('تعذر الحذف');else b.closest('.post2').remove()});
  root.querySelectorAll('[data-cm]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.cm,bx=root.querySelector('#cm'+id);if(!bx.hidden){bx.hidden=true;return}bx.hidden=false;
   const draw=async()=>{const{data}=await sb.from('comments').select('author_id,body,created_at').eq('post_id',id).order('created_at');await ensure((data||[]).map(c=>c.author_id));
    bx.innerHTML=(data||[]).map(c=>`<div class="cmt"><a data-user="${c.author_id}">${nm(P[c.author_id])}</a><span>${esc(c.body)}</span></div>`).join('')+`<form class="cmf"><input maxlength="500" placeholder="اكتب تعليق"><button aria-label="إرسال">${ic('up')}</button></form>`;
@@ -202,3 +203,5 @@ async function openChat(id,o){cur={id,o};MS=[];RXS=[];replyTo=null;const w=docum
   .on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},()=>refreshRx()).subscribe()}
 function closeChat(){document.querySelector('.chat-wrap')?.remove();chan&&sb.removeChannel(chan);chan=null;cur=null}
 boot();
+
+document.addEventListener('click',e=>{if(e.target.closest('#addp')&&me){go('feed',true);setTimeout(()=>{const t=document.querySelector('#pt');t&&(t.scrollIntoView({block:'center'}),t.focus())},700)}});
