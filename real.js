@@ -1,7 +1,7 @@
 const sb=supabase.createClient('https://ukhxchjudvzwjbfrldsj.supabase.co','sb_publishable_JWEddVNl1Qz3eAudaXlMaQ_MXhp1TGg');
 const $=s=>document.querySelector(s),view=$('#view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const ic=n=>`<svg class="sy"><use href="#i-${n}"/></svg>`;
 const RX=['heart','laugh','wow','flame','star','like'];
 let me=null,tab='feed',P={},chan=null,cur=null,MS=[],RXS=[],replyTo=null,stack=[];
 const col=n=>['#ff7aa8','#9a7bff','#ffa24c','#3fc7b0','#5b9bff'][[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%5];
