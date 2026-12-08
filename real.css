@@ -174,3 +174,5 @@ svg:not(.vb):not([width]){}
 .dn .vb{width:1.3em!important;height:1.3em!important;margin:0!important}.dn{gap:4px!important}
 
 .nic svg,.inf svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.infbox{display:grid;gap:14px;margin:10px 16px;padding:16px;border-radius:22px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}.infbox .inf{display:flex;gap:12px;align-items:center}.infbox .nic{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);display:grid;place-items:center;flex:none}.infbox .nic svg{width:18px;height:18px}
