@@ -152,10 +152,10 @@ async function openUser(id){if(id===me.id){go('profile');return}
  draw()}
 /* ---------- notifications ---------- */
 async function notes(){view.innerHTML=hd('الإشعارات')+'<div id="nl"></div>';
- const{data}=await sb.rpc('notifications');const list=data||[];await ensure(list.map(n=>n.actor));
+ const{data}=await sb.rpc('notifications');const list=data||[];await ensure(list.map(n=>n.actor).filter(Boolean));
  const s=me.settings||{};const on=k=>s['n_'+k]!==false;
- const T={like:['أعجب بمنشورك','heart','likes'],comment:['علّق على منشورك','chat','comments'],follow:['بدأ يتابعك','user','follows'],friend:['صرتم أصدقاء','check','requests'],request:['أرسل لك طلب صداقة','user','requests']};
- const rows=list.filter(n=>on(T[n.kind][2])).map(n=>{const p=P[n.actor],t=T[n.kind];return `<div class="nrow">${`<a data-user="${n.actor}">${av(p)}</a>`}<div class="nt"><a data-user="${n.actor}">${nm(p)}</a> <span>${t[0]}</span><small>${ago(n.at)}</small></div>${n.kind==='request'?`<div class="nact"><button class="mini on" data-ok="${n.ref}">قبول</button><button class="mini" data-no="${n.ref}">رفض</button></div>`:`<i class="nic">${ic(t[1])}</i>`}</div>`}).join('');
+ const T={like:['أعجب بمنشورك','heart','likes'],comment:['علّق على منشورك','chat','comments'],follow:['بدأ يتابعك','user','follows'],friend:['صرتم أصدقاء','check','requests'],request:['أرسل لك طلب صداقة','user','requests'],rep_del:['تمت المراجعة وتم حذف المنشور المبلغ عنه','flag','requests'],rep_ok:['تمت المراجعة','flag','requests']};
+ const rows=list.filter(n=>on(T[n.kind][2])).map(n=>{const p=P[n.actor],t=T[n.kind];if(!n.actor)return `<div class="nrow"><i class="nic nsys">${ic(t[1])}</i><div class="nt"><b>بلاغك</b> <span>${t[0]}</span><small>${ago(n.at)}</small></div></div>`;return `<div class="nrow">${`<a data-user="${n.actor}">${av(p)}</a>`}<div class="nt"><a data-user="${n.actor}">${nm(p)}</a> <span>${t[0]}</span><small>${ago(n.at)}</small></div>${n.kind==='request'?`<div class="nact"><button class="mini on" data-ok="${n.ref}">قبول</button><button class="mini" data-no="${n.ref}">رفض</button></div>`:`<i class="nic">${ic(t[1])}</i>`}</div>`}).join('');
  $('#nl').innerHTML=rows||'<div class="empty">ما في إشعارات جديدة</div>';
  view.querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick=async()=>{await sb.rpc('respond_friend_request',{rid:+(b.dataset.ok||b.dataset.no),accept:!!b.dataset.ok});notes()})}
 /* ---------- chats list ---------- */
