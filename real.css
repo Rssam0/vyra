@@ -261,3 +261,4 @@ svg:not(.vb):not([width]){}
 .pwn{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:8px 16px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--ac);color:var(--tx);font:inherit;text-align:start}.pwn i{width:38px;height:38px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;flex:none}.pwn i svg{width:19px;height:19px}.pwn span{display:grid;gap:2px}.pwn small{color:var(--mut);font-size:12px}
 
 body.pw #view{padding-top:34px}
+.gpick .sel .gck svg{color:#fff}
