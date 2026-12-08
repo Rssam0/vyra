@@ -19,3 +19,4 @@
 #tabs[hidden]{display:none}
 #tabs::before{-webkit-mask:none;mask:none}
 #tabs button.on{color:var(--ac)}
+.pf{text-align:center;padding:30px 24px}.pf h2{margin:12px 0 2px}.pf small{color:var(--mut)}.pf .seg2{display:flex;gap:8px;margin:22px 0}.pf .seg2 button{flex:1;height:46px;border-radius:16px;background:var(--card)}.pf .seg2 button.on{background:var(--ac);color:#fff}.pf .av.l{width:84px;height:84px;font-size:34px;margin:0 auto}.vb{width:18px;height:18px;vertical-align:-3px;margin-inline-start:6px}
