@@ -316,3 +316,7 @@ body.lt .stk.s1 b{color:#b4531a}body.lt .stk.s2 b{color:#55657a}body.lt .stk.s3 
 .stk b,.stk.s1 b,.stk.s2 b,.stk.s3 b{color:var(--tx)!important;font-size:12px;font-weight:600}
 .stk .fe{font-style:normal;font-size:14px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .stk.dim{opacity:.6}
+.stk.s1 b{color:#e0925a!important}
+.stk.s2 b{color:#cbd5e1!important}
+.stk.s3 b{color:#fbbf24!important}
+.stk{direction:ltr;unicode-bidi:isolate}
