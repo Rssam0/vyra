@@ -312,3 +312,7 @@ body.lt .stk.s1 b{color:#b4531a}body.lt .stk.s2 b{color:#55657a}body.lt .stk.s3 
 .chat-i .mid b .stk svg.flm,.nm b .stk svg.flm{width:14px;height:14px}
 .chat-i .mid b,.nm b{display:flex;align-items:center;min-width:0}
 .chat-i .mid b .dn,.nm b .dn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stk,.stk.s1,.stk.s2,.stk.s3{background:none!important;box-shadow:none!important;border:0;padding:0!important;height:auto!important;gap:2px;margin-inline-start:6px;font-size:13px;font-weight:600;color:var(--tx)!important}
+.stk b,.stk.s1 b,.stk.s2 b,.stk.s3 b{color:var(--tx)!important;font-size:12px;font-weight:600}
+.stk .fe{font-style:normal;font-size:14px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.stk.dim{opacity:.6}
