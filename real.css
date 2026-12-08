@@ -240,3 +240,10 @@ svg:not(.vb):not([width]){}
 .stk{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 7px;border-radius:10px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--tx) 10%,transparent)}.stk svg{width:12px;height:12px}.stk.dim{opacity:.55}
 .stk.s1{color:#e0925a}.stk.s2{color:#cbd5e1;background:rgba(203,213,225,.14)}.stk.s3{color:#fbbf24;background:rgba(251,191,36,.16)}
 #stkh{display:inline-flex;margin-inline-end:6px;vertical-align:middle}.chat-top .nm b{display:inline-block}
+
+.gfg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 4px 4px}.gfo{display:grid;justify-items:center;gap:6px;padding:14px 6px;border-radius:18px;border:1px solid var(--line);background:var(--soft);color:var(--tx);font:inherit;font-size:12px;cursor:pointer}
+.gfo i{width:38px;height:38px;color:var(--ac)}.gfo i svg{width:38px;height:38px}
+.gfc{display:grid;justify-items:center;gap:6px;padding:14px 26px;border-radius:18px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ac) 35%,transparent),transparent 70%)}
+.gfc i{width:56px;height:56px;color:#fbbf24;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--ac) 70%,transparent));animation:gfp 2.4s ease-in-out infinite}.gfc i svg{width:56px;height:56px}.gfc span{font-size:12px;font-weight:600}
+.gfc.g-flower i{color:#f472b6}.gfc.g-bolt i{color:#38bdf8}.gfc.g-gem i{color:#a78bfa}.gfc.g-gift i{color:#fb7185}.gfc.g-star i{color:#fbbf24}
+@keyframes gfp{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.1) rotate(-4deg)}}
