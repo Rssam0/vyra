@@ -278,3 +278,6 @@ html,body{overflow-x:hidden}
 .msgs{scrollbar-width:none}.msgs::-webkit-scrollbar{display:none}
 
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}body:has(.chat-wrap){overflow:hidden}
+.th-night .ct-aurora{--cbg:linear-gradient(160deg,#0f1226,#1a1d45 60%,#2a1d55)}
+.th-night .ct-mint{--cbg:linear-gradient(160deg,#0c1f24,#0f2f3a)}
+.th-night .day{color:var(--mut)}
