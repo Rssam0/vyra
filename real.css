@@ -168,3 +168,4 @@ svg:not(.vb):not([width]){}
 #app #tabs{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:0}
 #app #tabs::after{display:none!important}
 .pid{margin-top:-84px!important}
+.pid{position:relative;z-index:3}
