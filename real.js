@@ -266,7 +266,7 @@ async function openChat(id,o){cur={id,o};if(o.isGroup)await ensure(o.members||[]
   .on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},()=>refreshRx()).subscribe()}
 const GC={};let GT=null,MP=false;
 function goPw(){go('profile');setTimeout(settings,500)}
-function pwBanner(){document.querySelector('.pwb')?.remove();if(!MP)return;const d=document.createElement('button');d.className='pwb';d.innerHTML=`${ic('lock')}<span>كلمة مرورك ضعيفة. اضغط لتغييرها</span>`;d.onclick=goPw;document.body.appendChild(d)}
+function pwBanner(){document.querySelector('.pwb')?.remove();document.body.classList.toggle('pw',MP);if(!MP)return;const d=document.createElement('button');d.className='pwb';d.innerHTML=`${ic('lock')}<span>كلمة مرورك ضعيفة. اضغط لتغييرها</span>`;d.onclick=goPw;document.body.appendChild(d)}
 function remT(e){const ms=new Date(e)-Date.now();if(ms<=0)return 'انتهت';const m=Math.ceil(ms/60000);if(m<60)return m+' د';const h=Math.ceil(m/60);if(h<48)return h+' س';return Math.ceil(h/24)+' يوم'}
 function gSub(o){return `<span class="gsb">${o.members.length} أعضاء${o.ends_at?` · ${new Date(o.ends_at)<new Date()?'انتهت الغرفة':'تنتهي بعد '+remT(o.ends_at)}`:''}</span>`}
 function tst(t){document.querySelector('.tst')?.remove();const d=document.createElement('div');d.className='tst';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
