@@ -69,13 +69,16 @@ const abIdb=async(m,k,v)=>{const d=await abDB();return new Promise((res,rej)=>{c
 let ABU=null;const abDef=()=>isDark()?.5:.15;
 const abMeta=()=>{try{return me&&JSON.parse(localStorage.getItem('abg:'+me.id)||'null')}catch(e){return null}};
 const abSet=m=>{try{m?localStorage.setItem('abg:'+me.id,JSON.stringify(m)):localStorage.removeItem('abg:'+me.id)}catch(e){}};
-async function applyAbg(){let el=document.getElementById('abg');const m=abMeta();const off=()=>{el&&el.remove();document.body.classList.remove('hasbg')};
+async function nvBg(){try{if(!NV||!me)return;const m=abMeta();if(!m){NV.save(me.id,'bg','{}');NV.save(me.id,'bgimg','');return}
+ if(m.t==='p'){const bl=await abIdb('get',me.id).catch(()=>null);if(!bl)return;const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(bl)});NV.save(me.id,'bgimg',b64);NV.save(me.id,'bg',JSON.stringify({t:'p',d:m.d}))}
+ else{const b=BGM[m.k];if(!b)return;NV.save(me.id,'bg',JSON.stringify({t:'b',d:m.d,u:b.ph?WB+b.k+'.webp':'',c:b.ph?'':b.c}))}}catch(e){}}
+async function applyAbg(){let el=document.getElementById('abg');const m=abMeta();const off=()=>{el&&el.remove();document.body.classList.remove('hasbg');nvBg()};
  if(!m){off();return}
  let bg;
  if(m.t==='p'){const bl=await abIdb('get',me.id).catch(()=>null);if(!bl){off();return}if(ABU)URL.revokeObjectURL(ABU);ABU=URL.createObjectURL(bl);bg=`url(${ABU}) center/cover no-repeat`}
  else{const b=BGM[m.k];if(!b){off();return}bg=b.ph?`url(${WB}${b.k}.webp) center/cover no-repeat`:b.c}
  el=document.getElementById('abg');if(!el){el=document.createElement('div');el.id='abg';document.body.prepend(el)}
- el.style.background=bg;el.style.setProperty('--dim',String(m.d??abDef()));document.body.classList.add('hasbg')}
+ el.style.background=bg;el.style.setProperty('--dim',String(m.d??abDef()));document.body.classList.add('hasbg');nvBg()}
 function abEdit(file,done){createImageBitmap(file,{imageOrientation:'from-image'}).then(bm=>{
  const o=document.createElement('div');o.className='abe';const W=innerWidth,H=innerHeight;
  o.innerHTML=`<canvas></canvas><div class="abd"></div><div class="abc"><label><span>تكبير</span><input type="range" id="abz" min="1" max="3" step="0.01" value="1"></label><label><span>تعتيم</span><input type="range" id="abm" min="0" max="80" value="${Math.round(abDef()*100)}"></label><div class="abb"><button class="btn2" id="abx">إلغاء</button><button class="btn2 on" id="abs">حفظ</button></div></div>`;
