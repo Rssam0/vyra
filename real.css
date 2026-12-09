@@ -421,4 +421,4 @@ img.em{width:1.25em;height:1.25em;vertical-align:-.25em;display:inline-block;mar
 #view .tdr{margin:8px 14px 10px!important}
 .dv{display:block;height:0;border-top:1px solid var(--dl);margin:0 0 10px}
 #view .cmp{margin:0 18px 12px}
-:root{--dl:color-mix(in srgb,var(--tx) 9%,transparent)}
+#view{--dl:color-mix(in srgb,var(--tx) 9%,transparent)}
