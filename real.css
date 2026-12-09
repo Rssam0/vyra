@@ -435,3 +435,4 @@ body.hasbg .hd{background:color-mix(in srgb,var(--bg) 40%,transparent)}
 .abr{display:flex;gap:8px;margin:8px 0}.abr .btn2{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:42px}.abr svg{width:18px;height:18px}
 .abl{margin:6px 0 10px;color:var(--tx)}
 #abgb{display:flex;align-items:center;justify-content:center;gap:8px}#abgb svg{width:18px;height:18px}
+.bgg .bgs{bottom:auto;gap:0}
