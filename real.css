@@ -437,3 +437,4 @@ body.hasbg .hd{background:color-mix(in srgb,var(--bg) 40%,transparent)}
 #abgb{display:flex;align-items:center;justify-content:center;gap:8px}#abgb svg{width:18px;height:18px}
 .bgg .bgs{bottom:auto;gap:0}
 #app #tabs{width:min(340px,calc(100% - 48px))!important}
+#app #tabs[hidden]{display:none!important}
