@@ -63,6 +63,16 @@ function abSheet(){const m=abMeta();const sw=x=>x.ph?`<img loading="lazy" decodi
  d.querySelector('#abr').onclick=async()=>{abSet(null);await abIdb('del',me.id).catch(()=>0);await applyAbg();d.querySelectorAll('.bgs').forEach(x=>x.classList.remove('sel'))};
  d.querySelector('#abm2').oninput=()=>{const c=abMeta();if(!c)return;c.d=dv();abSet(c);document.getElementById('abg')?.style.setProperty('--dim',String(c.d))};
  d.querySelectorAll('.bgs').forEach(b=>b.onclick=async()=>{abSet({t:'b',k:b.dataset.k,d:dv()});await applyAbg();d.querySelectorAll('.bgs').forEach(x=>x.classList.toggle('sel',x===b))})}
+/* hardware/gesture back from the Android app: returns true when it consumed the press */
+window.vyraBack=()=>{try{
+ const q=s=>document.querySelector(s);let e;
+ if(e=q('.abe')){const x=e.querySelector('#abx');x?x.click():e.remove();return true}
+ if(e=q('.pmn')){e.remove();return true}
+ if(e=q('.stkE')||q('.ovl')){const x=e.querySelector('.x,.ib.x,#sx,[data-close]');x?x.click():e.remove();return true}
+ if(q('.chat-wrap')&&typeof closeChat==='function'){closeChat();return true}
+ if(me&&stack.length){back();return true}
+ if(me&&tab!=='feed'){go('feed');return true}
+}catch(x){}return false};
 /* ---------- full emoji picker (Unicode 15.1 list, lazy-loaded; Apple-style images) ---------- */
 let EMDP=null;const loadEmd=()=>window.EMD?Promise.resolve():(EMDP||(EMDP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='emoji-data.js?v=1';sc.onload=res;sc.onerror=()=>{EMDP=null;rej()};document.head.appendChild(sc)})));
 const emCode=ch=>[...ch].map(c=>c.codePointAt(0).toString(16)).join('-');
