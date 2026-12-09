@@ -412,7 +412,7 @@ function joinInbox(){try{INB&&sb.removeChannel(INB)}catch(e){}INBOK=false;INB=sb
 function startInbox(){stopInbox();inboxData();joinInbox();let tk=0;POLLT=setInterval(()=>{if(document.visibilityState!=='visible')return;tk++;if(!INBOK){joinInbox();catchUp()}else if(tk%4===0)catchUp()},15000);if(!window.INBW){window.INBW=1;const w=()=>{if(!me||document.visibilityState!=='visible')return;if(!INBOK)joinInbox();catchUp()};document.addEventListener('visibilitychange',w);window.addEventListener('online',w);window.addEventListener('pageshow',w);window.addEventListener('focus',w)}}
 boot();
 
-document.addEventListener('click',e=>{if(e.target.closest('#addp')&&me){go('feed',true);setTimeout(()=>{const t=document.querySelector('#pt');t&&(t.scrollIntoView({block:'center'}),t.focus())},700)}});
+
 
 async function reportsView(){view.dataset.sub=1;view.innerHTML=hd('البلاغات',{back:true})+'<div id="rpl"><div class="empty s">...</div></div>';view.querySelector('[data-back]').onclick=e=>{e.stopPropagation();back()};
  const{data,error}=await sb.rpc('dev_reports');const e=$('#rpl');if(error){e.innerHTML='<div class="empty s">غير مسموح</div>';return}
