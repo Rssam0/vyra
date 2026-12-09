@@ -26,6 +26,43 @@ let BGK=null;
 const bgCss=k=>{const b=BGM[k];if(!b)return null;return b.ph?`linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,.30)),url(${WB}${k}.webp) center/cover no-repeat`:b.c};
 function applyBg(k){BGK=k||null;const w=document.querySelector('.chat-wrap');if(!w)return;const c=bgCss(BGK);c?w.style.setProperty('--cbg',c):w.style.removeProperty('--cbg')}
 function bgPicker(id){const sw=x=>x.ph?`<img loading="lazy" decoding="async" alt="" src="${WB}${x.k}t.webp">`:`<i style="background:${x.c}"></i>`;const d=sheetX(`<h4>خلفية المحادثة</h4><div class="bgg"><button class="bgs${!BGK?' sel':''}" data-k=""><i class="bgd"></i><span>الافتراضي</span></button>${BGL.map(x=>`<button class="bgs${BGK===x.k?' sel':''}" data-k="${x.k}" aria-label="${x.n}">${sw(x)}</button>`).join('')}</div>`);d.querySelector('.pmn-s').classList.add('td');d.querySelectorAll('.bgs').forEach(b=>b.onclick=async()=>{const k=b.dataset.k||null;const{error}=await sb.rpc('set_chat_bg',{cid:id,k});if(error){tst('ما اتغيّرت');return}applyBg(k);d.querySelectorAll('.bgs').forEach(x=>x.classList.toggle('sel',x===b))})}
+/* ---------- personal app background (on this device only: IndexedDB + localStorage) ---------- */
+const abDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('vyra',1);r.onupgradeneeded=()=>r.result.createObjectStore('bg');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()});
+const abIdb=async(m,k,v)=>{const d=await abDB();return new Promise((res,rej)=>{const s=d.transaction('bg',m==='get'?'readonly':'readwrite').objectStore('bg');const q=m==='get'?s.get(k):m==='put'?s.put(v,k):s.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej()})};
+let ABU=null;
+const abMeta=()=>{try{return me&&JSON.parse(localStorage.getItem('abg:'+me.id)||'null')}catch(e){return null}};
+const abSet=m=>{try{m?localStorage.setItem('abg:'+me.id,JSON.stringify(m)):localStorage.removeItem('abg:'+me.id)}catch(e){}};
+async function applyAbg(){let el=document.getElementById('abg');const m=abMeta();const off=()=>{el&&el.remove();document.body.classList.remove('hasbg')};
+ if(!m){off();return}
+ let bg;
+ if(m.t==='p'){const bl=await abIdb('get',me.id).catch(()=>null);if(!bl){off();return}if(ABU)URL.revokeObjectURL(ABU);ABU=URL.createObjectURL(bl);bg=`url(${ABU}) center/cover no-repeat`}
+ else{const b=BGM[m.k];if(!b){off();return}bg=b.ph?`url(${WB}${b.k}.webp) center/cover no-repeat`:b.c}
+ el=document.getElementById('abg');if(!el){el=document.createElement('div');el.id='abg';document.body.prepend(el)}
+ el.style.background=bg;el.style.setProperty('--dim',String(m.d??.25));document.body.classList.add('hasbg')}
+function abEdit(file,done){createImageBitmap(file,{imageOrientation:'from-image'}).then(bm=>{
+ const o=document.createElement('div');o.className='abe';const W=innerWidth,H=innerHeight;
+ o.innerHTML=`<canvas></canvas><div class="abd"></div><div class="abc"><label><span>تكبير</span><input type="range" id="abz" min="1" max="3" step="0.01" value="1"></label><label><span>تعتيم</span><input type="range" id="abm" min="0" max="80" value="25"></label><div class="abb"><button class="btn2" id="abx">إلغاء</button><button class="btn2 on" id="abs">حفظ</button></div></div>`;
+ document.body.appendChild(o);const cv=o.querySelector('canvas');cv.width=W;cv.height=H;
+ let z=1,cx=bm.width/2,cy=bm.height/2;
+ const draw=(c,w,h)=>{const s=Math.max(w/bm.width,h/bm.height)*z;let x=w/2-cx*s,y=h/2-cy*s;x=Math.min(0,Math.max(w-bm.width*s,x));y=Math.min(0,Math.max(h-bm.height*s,y));c.drawImage(bm,x,y,bm.width*s,bm.height*s);return s};
+ const fix=()=>{const s=Math.max(W/bm.width,H/bm.height)*z;cx=Math.min(bm.width-W/2/s,Math.max(W/2/s,cx));cy=Math.min(bm.height-H/2/s,Math.max(H/2/s,cy))};
+ const rd=()=>{fix();const c=cv.getContext('2d');c.clearRect(0,0,W,H);draw(c,W,H)};rd();
+ const dm=o.querySelector('.abd');const dim=()=>{dm.style.background=`rgba(0,0,0,${o.querySelector('#abm').value/100})`};dim();
+ o.querySelector('#abz').oninput=e=>{z=+e.target.value;rd()};o.querySelector('#abm').oninput=dim;
+ let ptr=null;cv.onpointerdown=e=>{ptr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!ptr)return;const s=Math.max(W/bm.width,H/bm.height)*z;cx-=(e.clientX-ptr[0])/s;cy-=(e.clientY-ptr[1])/s;ptr=[e.clientX,e.clientY];rd()};cv.onpointerup=cv.onpointercancel=()=>ptr=null;
+ o.querySelector('#abx').onclick=()=>{o.remove();bm.close&&bm.close()};
+ o.querySelector('#abs').onclick=async()=>{const wo=540,ho=Math.round(540*H/W);const oc=document.createElement('canvas');oc.width=wo;oc.height=ho;fix();draw(oc.getContext('2d'),wo,ho);
+  let bl=await new Promise(r=>oc.toBlob(r,'image/webp',.8));if(!bl||bl.type!=='image/webp')bl=await new Promise(r=>oc.toBlob(r,'image/jpeg',.82));
+  try{await abIdb('put',me.id,bl)}catch(e){tst('ما قدرت أحفظ الخلفية');return}
+  abSet({t:'p',d:+o.querySelector('#abm').value/100});await applyAbg();o.remove();bm.close&&bm.close();done&&done()}
+ }).catch(()=>tst('الصورة ما اتفتحت'))}
+function abSheet(){const m=abMeta();const sw=x=>x.ph?`<img loading="lazy" decoding="async" alt="" src="${WB}${x.k}t.webp">`:`<i style="background:${x.c}"></i>`;
+ const d=sheetX(`<h4>خلفية التطبيق</h4><small class="hint">تظهر لك أنت بس، وتتحفظ في جهازك</small><div class="abr"><label class="btn2 on">${ic('image')} اختار من الصور<input type="file" id="abf" accept="image/jpeg,image/png,image/webp" hidden></label><button class="btn2" id="abr">الافتراضي</button></div><label class="abl"><span>التعتيم</span><input type="range" id="abm2" min="0" max="80" value="${Math.round((m?.d??.25)*100)}"></label><div class="bgg">${BGL.map(x=>`<button class="bgs${m&&m.t==='b'&&m.k===x.k?' sel':''}" data-k="${x.k}" aria-label="${x.n}">${sw(x)}</button>`).join('')}</div>`);
+ d.querySelector('.pmn-s').classList.add('td');const dv=()=>+d.querySelector('#abm2').value/100;
+ d.querySelector('#abf').onchange=e=>{const f=e.target.files[0];if(f){d.remove();abEdit(f)}};
+ d.querySelector('#abr').onclick=async()=>{abSet(null);await abIdb('del',me.id).catch(()=>0);await applyAbg();d.querySelectorAll('.bgs').forEach(x=>x.classList.remove('sel'))};
+ d.querySelector('#abm2').oninput=()=>{const c=abMeta();if(!c)return;c.d=dv();abSet(c);document.getElementById('abg')?.style.setProperty('--dim',String(c.d))};
+ d.querySelectorAll('.bgs').forEach(b=>b.onclick=async()=>{abSet({t:'b',k:b.dataset.k,d:dv()});await applyAbg();d.querySelectorAll('.bgs').forEach(x=>x.classList.toggle('sel',x===b))})}
 /* ---------- full emoji picker (Unicode 15.1 list, lazy-loaded; Apple-style images) ---------- */
 let EMDP=null;const loadEmd=()=>window.EMD?Promise.resolve():(EMDP||(EMDP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='emoji-data.js?v=1';sc.onload=res;sc.onerror=()=>{EMDP=null;rej()};document.head.appendChild(sc)})));
 const emCode=ch=>[...ch].map(c=>c.codePointAt(0).toString(16)).join('-');
@@ -63,7 +100,7 @@ const tm=d=>new Date(d).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'
 const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<60)return 'الآن';if(s<3600)return Math.floor(s/60)+' د';if(s<86400)return Math.floor(s/3600)+' س';return Math.floor(s/86400)+' ي'};
 const PF='id,username,display_name,gender,bio,theme,is_dev,verified,avatar_url,cover_url,settings';
 function isDark(){const m=me?.settings?.mode;if(m==='dark')return true;if(m==='light')return false;if(m==='auto')return matchMedia('(prefers-color-scheme: dark)').matches;return me?.theme==='night'}
-function setTheme(){document.body.className=(me?.theme==='night'?'th-night':'th-rose')+(isDark()?' dk':' lt')}
+function setTheme(){document.body.className=(me?.theme==='night'?'th-night':'th-rose')+(isDark()?' dk':' lt')+(document.getElementById('abg')?' hasbg':'');applyAbg()}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{me&&setTheme()})}catch(e){}
 async function ensure(ids){ids=[...new Set(ids)].filter(i=>i&&!P[i]);if(!ids.length)return;const{data}=await sb.from('profiles').select(PF).in('id',ids);(data||[]).forEach(p=>P[p.id]=p)}
 function hd(title,{back,acts=''}={}){return `<header class="hd">${back?`<button class="ib" data-back aria-label="رجوع">${ic('back')}</button>`:''}<h1>${esc(title)}</h1><div class="hacts">${acts}</div></header>`}
@@ -247,6 +284,7 @@ function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def
  row('معلومات إضافية (اختيارية)','<div id="infed"></div>')+
  row('حالتي',`<div class="moodp" id="mdp">${['رايق','مشغول','محتاج هدوء','في المود','تعبان'].map(x=>`<button class="mini" data-md="${x}">${x}</button>`).join('')}</div><input class="fi" id="mdi" maxlength="40" placeholder="اكتب حالتك (40 حرف)"><button class="btn2 on w" id="mds">حفظ الحالة</button><div class="err" id="mde"></div><small class="hint">تظهر لأصدقائك فقط داخل المحادثات</small>`)+
  row('الوضع',`<div class="seg3">${[['light','فاتح'],['dark','داكن'],['auto','تلقائي']].map(([k,t])=>`<button data-md="${k}" class="${(s.mode||(me.theme==='night'?'dark':'light'))===k?'on':''}">${t}</button>`).join('')}</div>`)+
+ row('خلفية التطبيق',`<button class="btn2 w" id="abgb">${ic('image')} تغيير الخلفية</button>`)+
  row('المظهر',`<div class="seg3"><button data-th="rose" class="${me.theme==='night'?'':'on'}">وردي</button><button data-th="night" class="${me.theme==='night'?'on':''}">بنفسجي</button></div>`)+
  row('الخصوصية',sw('p_req','من يقدر يرسل لي طلب صداقة (الكل)',true)+sw('p_dm','من يقدر يراسلني (الكل)',true)+`<div class="priv">${ic('lock')}<span>قائمة الأصدقاء خاصة دائماً. الإيميل ما يظهر لأحد.</span></div>`)+
  row('الإشعارات',sw('n_likes','الإعجابات')+sw('n_comments','التعليقات')+sw('n_follows','المتابعون الجدد')+sw('n_requests','طلبات الصداقة'))+
@@ -262,7 +300,7 @@ function settings(){view.dataset.sub=1;const s=me.settings||{};const sw=(k,t,def
  view.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{$('#mdi').value=b.dataset.md});
  $('#mds').onclick=async()=>{const{error}=await sb.rpc('set_mood',{t:$('#mdi').value});$('#mde').textContent=error?'تعذر الحفظ':'تم الحفظ';$('#mde').style.color=error?'':'#22c55e'};
  sb.from('moods').select('text').eq('user_id',me.id).maybeSingle().then(({data:d})=>{if(d&&$('#mdi'))$('#mdi').value=d.text});
- view.querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{await saveSettings({mode:b.dataset.md});setTheme();settings()});
+ view.querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{await saveSettings({mode:b.dataset.md});setTheme();settings()});if($('#abgb'))$('#abgb').onclick=abSheet;
  view.querySelectorAll('[data-th]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({theme:b.dataset.th}).eq('id',me.id);me.theme=b.dataset.th;setTheme();settings()});
  view.querySelectorAll('[data-s]').forEach(i=>i.onchange=()=>saveSettings({[i.dataset.s]:i.checked}));
  $('#cp').onclick=async()=>{const p=$('#np').value;if(p.length<8){$('#pe').textContent='8 أحرف على الأقل';return}const{error}=await sb.auth.updateUser({password:p,data:{must_change_pw:false}});if(!error){MP=false;pwBanner()}$('#pe').textContent=error?'تعذر التغيير':'تم تغيير كلمة المرور';$('#np').value=''};
