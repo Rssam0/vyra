@@ -5,7 +5,7 @@ const ofDB=()=>OFD||(OFD=new Promise((res,rej)=>{try{const r=indexedDB.open('vyr
 const ofOp=(m,k,v)=>ofDB().then(d=>new Promise((res,rej)=>{const s=d.transaction('c',m==='get'?'readonly':'readwrite').objectStore('c');const q=m==='get'?s.get(k):m==='put'?s.put(v,k):m==='all'?s.openCursor():s.clear();if(m==='all'){const out=[];q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value.t]);c.continue()}else res(out)}}else{q.onsuccess=()=>res(q.result)}q.onerror=()=>rej()}));
 const ofClear=()=>ofOp('clear').catch(()=>0);
 async function ofPrune(){try{const a=await ofOp('all');if(a.length<=260)return;a.sort((x,y)=>x[1]-y[1]);const d=await ofDB();const s=d.transaction('c','readwrite').objectStore('c');a.slice(0,a.length-200).forEach(x=>s.delete(x[0]))}catch(e){}}
-function ofState(on){if(on===OFLINE)return;OFLINE=on;let b=document.getElementById('ofl');if(on){if(!b&&document.body){b=document.createElement('div');b.id='ofl';b.textContent='غير متصل · بتشوف آخر نسخة محفوظة';document.body.appendChild(b)}}else b&&b.remove()}
+function ofState(on){if(on===OFLINE)return;OFLINE=on;let b=document.getElementById('ofl');if(on){if(!b&&document.body){b=document.createElement('div');b.id='ofl';b.textContent='غير متصل · آخر نسخة محفوظة';document.body.appendChild(b)}}else b&&b.remove()}
 addEventListener('offline',()=>ofState(true));addEventListener('online',()=>ofState(false));
 function ofUid(h){try{const a=(h.get?h.get('Authorization'):h.Authorization||h.authorization)||'';const t=a.replace(/^Bearer /,'').split('.')[1];return t?JSON.parse(atob(t.replace(/-/g,'+').replace(/_/g,'/'))).sub||null:null}catch(e){return null}}
 async function offFetch(input,init){
