@@ -439,3 +439,4 @@ body.hasbg .hd{background:color-mix(in srgb,var(--bg) 40%,transparent)}
 #app #tabs{width:min(340px,calc(100% - 48px))!important}
 #app #tabs[hidden]{display:none!important}
 #ofl{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:500;background:rgba(20,20,40,.92);color:#eef0ff;font-size:12px;padding:6px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);pointer-events:none}
+#ofl{white-space:nowrap}
