@@ -29,7 +29,7 @@ function bgPicker(id){const sw=x=>x.ph?`<img loading="lazy" decoding="async" alt
 /* ---------- personal app background (on this device only: IndexedDB + localStorage) ---------- */
 const abDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('vyra',1);r.onupgradeneeded=()=>r.result.createObjectStore('bg');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()});
 const abIdb=async(m,k,v)=>{const d=await abDB();return new Promise((res,rej)=>{const s=d.transaction('bg',m==='get'?'readonly':'readwrite').objectStore('bg');const q=m==='get'?s.get(k):m==='put'?s.put(v,k):s.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej()})};
-let ABU=null;
+let ABU=null;const abDef=()=>isDark()?.5:.15;
 const abMeta=()=>{try{return me&&JSON.parse(localStorage.getItem('abg:'+me.id)||'null')}catch(e){return null}};
 const abSet=m=>{try{m?localStorage.setItem('abg:'+me.id,JSON.stringify(m)):localStorage.removeItem('abg:'+me.id)}catch(e){}};
 async function applyAbg(){let el=document.getElementById('abg');const m=abMeta();const off=()=>{el&&el.remove();document.body.classList.remove('hasbg')};
@@ -38,10 +38,10 @@ async function applyAbg(){let el=document.getElementById('abg');const m=abMeta()
  if(m.t==='p'){const bl=await abIdb('get',me.id).catch(()=>null);if(!bl){off();return}if(ABU)URL.revokeObjectURL(ABU);ABU=URL.createObjectURL(bl);bg=`url(${ABU}) center/cover no-repeat`}
  else{const b=BGM[m.k];if(!b){off();return}bg=b.ph?`url(${WB}${b.k}.webp) center/cover no-repeat`:b.c}
  el=document.getElementById('abg');if(!el){el=document.createElement('div');el.id='abg';document.body.prepend(el)}
- el.style.background=bg;el.style.setProperty('--dim',String(m.d??.25));document.body.classList.add('hasbg')}
+ el.style.background=bg;el.style.setProperty('--dim',String(m.d??abDef()));document.body.classList.add('hasbg')}
 function abEdit(file,done){createImageBitmap(file,{imageOrientation:'from-image'}).then(bm=>{
  const o=document.createElement('div');o.className='abe';const W=innerWidth,H=innerHeight;
- o.innerHTML=`<canvas></canvas><div class="abd"></div><div class="abc"><label><span>تكبير</span><input type="range" id="abz" min="1" max="3" step="0.01" value="1"></label><label><span>تعتيم</span><input type="range" id="abm" min="0" max="80" value="25"></label><div class="abb"><button class="btn2" id="abx">إلغاء</button><button class="btn2 on" id="abs">حفظ</button></div></div>`;
+ o.innerHTML=`<canvas></canvas><div class="abd"></div><div class="abc"><label><span>تكبير</span><input type="range" id="abz" min="1" max="3" step="0.01" value="1"></label><label><span>تعتيم</span><input type="range" id="abm" min="0" max="80" value="${Math.round(abDef()*100)}"></label><div class="abb"><button class="btn2" id="abx">إلغاء</button><button class="btn2 on" id="abs">حفظ</button></div></div>`;
  document.body.appendChild(o);const cv=o.querySelector('canvas');cv.width=W;cv.height=H;
  let z=1,cx=bm.width/2,cy=bm.height/2;
  const draw=(c,w,h)=>{const s=Math.max(w/bm.width,h/bm.height)*z;let x=w/2-cx*s,y=h/2-cy*s;x=Math.min(0,Math.max(w-bm.width*s,x));y=Math.min(0,Math.max(h-bm.height*s,y));c.drawImage(bm,x,y,bm.width*s,bm.height*s);return s};
@@ -57,7 +57,7 @@ function abEdit(file,done){createImageBitmap(file,{imageOrientation:'from-image'
   abSet({t:'p',d:+o.querySelector('#abm').value/100});await applyAbg();o.remove();bm.close&&bm.close();done&&done()}
  }).catch(()=>tst('الصورة ما اتفتحت'))}
 function abSheet(){const m=abMeta();const sw=x=>x.ph?`<img loading="lazy" decoding="async" alt="" src="${WB}${x.k}t.webp">`:`<i style="background:${x.c}"></i>`;
- const d=sheetX(`<h4>خلفية التطبيق</h4><small class="hint">تظهر لك أنت بس، وتتحفظ في جهازك</small><div class="abr"><label class="btn2 on">${ic('image')} اختار من الصور<input type="file" id="abf" accept="image/jpeg,image/png,image/webp" hidden></label><button class="btn2" id="abr">الافتراضي</button></div><label class="abl"><span>التعتيم</span><input type="range" id="abm2" min="0" max="80" value="${Math.round((m?.d??.25)*100)}"></label><div class="bgg">${BGL.map(x=>`<button class="bgs${m&&m.t==='b'&&m.k===x.k?' sel':''}" data-k="${x.k}" aria-label="${x.n}">${sw(x)}</button>`).join('')}</div>`);
+ const d=sheetX(`<h4>خلفية التطبيق</h4><small class="hint">تظهر لك أنت بس، وتتحفظ في جهازك</small><div class="abr"><label class="btn2 on">${ic('image')} اختار من الصور<input type="file" id="abf" accept="image/jpeg,image/png,image/webp" hidden></label><button class="btn2" id="abr">الافتراضي</button></div><label class="abl"><span>التعتيم</span><input type="range" id="abm2" min="0" max="80" value="${Math.round((m?.d??abDef())*100)}"></label><div class="bgg">${BGL.map(x=>`<button class="bgs${m&&m.t==='b'&&m.k===x.k?' sel':''}" data-k="${x.k}" aria-label="${x.n}">${sw(x)}</button>`).join('')}</div>`);
  d.querySelector('.pmn-s').classList.add('td');const dv=()=>+d.querySelector('#abm2').value/100;
  d.querySelector('#abf').onchange=e=>{const f=e.target.files[0];if(f){d.remove();abEdit(f)}};
  d.querySelector('#abr').onclick=async()=>{abSet(null);await abIdb('del',me.id).catch(()=>0);await applyAbg();d.querySelectorAll('.bgs').forEach(x=>x.classList.remove('sel'))};
