@@ -1,10 +1,10 @@
 /* ---------- offline read cache: Supabase reads are kept per user in IndexedDB and served when the network is down ---------- */
-const OFR=new Set(['chat_prefs','profile_stats','get_profile_info','chat_streaks','share_counts','notifications','my_followers','get_profile','feed']);
+const OFR=new Set(['feed']);const OFT=/\/rest\/v1\/(conversations|conversation_members|profiles)\?|\/rest\/v1\/messages\?(?!.*created_at=gt)(?=.*conversation_id=(eq|in)\.)/;
 let OFD=null,OFW=0,OFLINE=false;
-const ofDB=()=>OFD||(OFD=new Promise((res,rej)=>{try{const r=indexedDB.open('vyra-off',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch(e){rej()}}));
+const ofDB=()=>OFD||(OFD=new Promise((res,rej)=>{try{const r=indexedDB.open('vyra-off',2);r.onupgradeneeded=()=>{const d=r.result;if(d.objectStoreNames.contains('c'))d.deleteObjectStore('c');d.createObjectStore('c')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch(e){rej()}}));
 const ofOp=(m,k,v)=>ofDB().then(d=>new Promise((res,rej)=>{const s=d.transaction('c',m==='get'?'readonly':'readwrite').objectStore('c');const q=m==='get'?s.get(k):m==='put'?s.put(v,k):m==='all'?s.openCursor():s.clear();if(m==='all'){const out=[];q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value.t]);c.continue()}else res(out)}}else{q.onsuccess=()=>res(q.result)}q.onerror=()=>rej()}));
 const ofClear=()=>ofOp('clear').catch(()=>0);
-async function ofPrune(){try{const a=await ofOp('all');if(a.length<=260)return;a.sort((x,y)=>x[1]-y[1]);const d=await ofDB();const s=d.transaction('c','readwrite').objectStore('c');a.slice(0,a.length-200).forEach(x=>s.delete(x[0]))}catch(e){}}
+async function ofPrune(){try{const a=await ofOp('all');if(a.length<=140)return;a.sort((x,y)=>x[1]-y[1]);const d=await ofDB();const s=d.transaction('c','readwrite').objectStore('c');a.slice(0,a.length-100).forEach(x=>s.delete(x[0]))}catch(e){}}
 function ofState(on){if(on===OFLINE)return;OFLINE=on;let b=document.getElementById('ofl');if(on){if(!b&&document.body){b=document.createElement('div');b.id='ofl';b.textContent='غير متصل · آخر نسخة محفوظة';document.body.appendChild(b)}}else b&&b.remove()}
 addEventListener('offline',()=>ofState(true));addEventListener('online',()=>ofState(false));
 function ofUid(h){try{const a=(h.get?h.get('Authorization'):h.Authorization||h.authorization)||'';const t=a.replace(/^Bearer /,'').split('.')[1];return t?JSON.parse(atob(t.replace(/-/g,'+').replace(/_/g,'/'))).sub||null:null}catch(e){return null}}
@@ -12,14 +12,15 @@ async function offFetch(input,init){
  init=init||{};const url=typeof input==='string'?input:null;
  if(!url||url.indexOf('/rest/v1/')<0)return fetch(input,init);
  const method=(init.method||'GET').toUpperCase();const m=url.match(/\/rest\/v1\/rpc\/([a-z_]+)/);
- const ok=m?OFR.has(m[1]):method==='GET';
+ const ok=m?OFR.has(m[1]):(method==='GET'&&OFT.test(url));
  const uid=ok?ofUid(new Headers(init.headers||{})):null;
  if(!ok||!uid)return fetch(input,init);
+ if(localStorage.getItem('vyra_off_uid')!==uid){await ofClear();localStorage.setItem('vyra_off_uid',uid)}
  const key=uid+'|'+method+' '+url+'|'+(typeof init.body==='string'?init.body:'');
  const fromCache=async()=>{const c=await ofOp('get',key).catch(()=>null);if(!c)return null;ofState(true);const h={'content-type':c.ct||'application/json'};if(c.cr)h['content-range']=c.cr;return new Response(c.b,{status:200,headers:h})};
  if(navigator.onLine===false||localStorage.getItem('vyra_off_test')==='1'){const r=await fromCache();if(r)return r;throw new TypeError('offline')}
  try{const r=await fetch(input,init);ofState(false);
-  if(r.status===200){const cl=r.clone();cl.text().then(b=>{if(b.length>700000)return;ofOp('put',key,{t:Date.now(),b,ct:cl.headers.get('content-type'),cr:cl.headers.get('content-range')}).then(()=>{if(++OFW%40===0)ofPrune()}).catch(()=>0)}).catch(()=>0)}
+  if(r.status===200){const cl=r.clone();cl.text().then(b=>{try{if(m){const j=JSON.parse(b);if(Array.isArray(j))b=JSON.stringify(j.slice(0,4))}else if(/\/rest\/v1\/messages\?/.test(url)&&/conversation_id=eq\./.test(url)){const j=JSON.parse(b);if(Array.isArray(j)&&j.length>50)b=JSON.stringify(j.slice(-50))}}catch(e){}if(b.length>400000)return;ofOp('put',key,{t:Date.now(),b,ct:cl.headers.get('content-type'),cr:cl.headers.get('content-range')}).then(()=>{if(++OFW%40===0)ofPrune()}).catch(()=>0)}).catch(()=>0)}
   return r}catch(e){const r=await fromCache();if(r)return r;throw e}}
 const sb=supabase.createClient('https://ukhxchjudvzwjbfrldsj.supabase.co','sb_publishable_JWEddVNl1Qz3eAudaXlMaQ_MXhp1TGg',{global:{fetch:offFetch}});
 const $=s=>document.querySelector(s),root=$('#view');let view=root,PANES={},AT={};
@@ -144,7 +145,7 @@ async function boot(){const{data:{session}}=await sb.auth.getSession();if(!sessi
 async function openPost(id){const{data:p}=await sb.from('posts').select('id,author_id,body,kind,created_at,aud,edited_at,img').eq('id',id).maybeSingle();document.querySelector('.pvw')?.remove();const d=document.createElement('div');d.className='pvw';
  if(!p){d.innerHTML=hd('',{back:true})+'<div class="empty">المنشور غير متاح</div>'}else{await ensure([p.author_id]);await loadSaves();const[{data:ls},{data:cs}]=await Promise.all([sb.from('likes').select('user_id').eq('post_id',id),sb.from('comments').select('id').eq('post_id',id)]);d.innerHTML=hd('منشور',{back:true})+postCard({...p,likes:(ls||[]).length,comments:(cs||[]).length,liked:(ls||[]).some(x=>x.user_id===me.id)})}
  document.body.appendChild(d);if(p)bindPosts(d);d.querySelector('[data-back]').onclick=()=>{d.remove();history.replaceState(null,'',location.pathname)}}
-function authView(mode='in',err=''){ofClear();ofState(false);document.getElementById('abg')?.remove();stopInbox();PANES={};AT={};view=root;$('#tabs').hidden=true;let g='female';document.body.className=mode==='up'?'th-rose':'th-neutral';
+function authView(mode='in',err=''){ofClear();localStorage.removeItem('vyra_off_uid');ofState(false);document.getElementById('abg')?.remove();stopInbox();PANES={};AT={};view=root;$('#tabs').hidden=true;let g='female';document.body.className=mode==='up'?'th-rose':'th-neutral';
  view.innerHTML=`<div class="auth"><h1>فيرا</h1><p>${mode==='in'?'ادخل بحسابك':'التسجيل بدعوة فقط'}</p>
  ${mode==='up'?`<input id="inv" placeholder="كود الدعوة" autocomplete="off"><input id="un" placeholder="اسم المستخدم (إنجليزي صغير)" autocomplete="off"><input id="dn" placeholder="الاسم الظاهر" autocomplete="off"><div class="seg2"><button data-g="female" class="on">بنت</button><button data-g="male">ولد</button></div>`:''}
  <input id="em" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${mode==='in'?'الإيميل أو اسم المستخدم':'الإيميل'}" autocomplete="${mode==='in'?'username':'email'}"><input id="pw" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="${mode==='in'?'current-password':'new-password'}">
