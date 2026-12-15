@@ -42,3 +42,7 @@ output.
   reach them.
 - several tables have no INSERT policy, friend_requests, saved_msgs and profiles among them, so a client cannot
   write there directly and whatever does write is a database function or trigger that is not in this repo.
+- the update surface is small. Only three policies in the project allow UPDATE, on posts, profiles and
+  message_reactions, and all three pair USING with WITH CHECK so a row cannot be handed to another owner.
+  Everything else is read, insert or delete only. As more of the app becomes editable, each new UPDATE policy
+  needs the same treatment: USING to say which rows you may touch, WITH CHECK to say what the row may become.
