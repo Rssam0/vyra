@@ -1,7 +1,11 @@
 -- VYRA hardening, 2026-12-15
 --
 -- Two independent changes. Each block is meant to be run once, in the Supabase SQL
--- editor, top to bottom. NEITHER BLOCK HAS BEEN APPLIED to the live project yet.
+-- editor, top to bottom. The file is written to be safe to re-run.
+-- NEITHER BLOCK HAS BEEN APPLIED to the live project yet.
+--
+-- Known trade-off, by design: the limiter counts existing rows in a window, so
+-- deleting rows resets the count. Acceptable for this project, worth knowing.
 
 -- ---------------------------------------------------------------------------
 -- Block 1: can_see_profile
@@ -12,6 +16,13 @@
 --      the sender, so profiles cannot be enumerated by firing requests
 --
 -- Everything else in the function is unchanged from the live version.
+--
+-- Note on friend_requests: the table has no status column. It is
+-- (id, sender_id, receiver_id, created_at) only, so a request row exists until it
+-- is acted on or cancelled and there is no status to filter on here. Whether
+-- accepting deletes the row is decided by the respond_friend_request RPC, which I
+-- did not read; if that RPC keeps the row after a decline, this clause needs a
+-- status column added later.
 -- ---------------------------------------------------------------------------
 
 create or replace function public.can_see_profile(t uuid) returns boolean language sql stable security definer set search_path to public as $$
@@ -38,7 +49,8 @@ $$;
 -- can send requests. Supabase's own rate limits cover the auth endpoints, not
 -- table writes.
 --
--- One config table, one generic trigger function, one trigger per table.
+-- One config table, one generic trigger function, one trigger per table, plus a
+-- composite index per table so the count does not scan the whole table.
 -- The function is security definer so its count is not filtered by RLS; without
 -- that a user's own recent rows could be invisible to the count.
 --
@@ -48,6 +60,11 @@ $$;
 create table if not exists public.rate_limits (table_name text primary key, owner_column text not null, ts_column text not null, max_rows int not null, window_seconds int not null);
 
 insert into public.rate_limits (table_name, owner_column, ts_column, max_rows, window_seconds) values ('messages','sender_id','created_at',30,60),('posts','author_id','created_at',10,3600),('comments','author_id','created_at',60,3600),('likes','user_id','created_at',300,3600),('follows','follower_id','created_at',100,3600),('friend_requests','sender_id','created_at',30,3600),('story_views','viewer_id','viewed_at',300,3600),('post_reports','reporter','created_at',20,3600) on conflict (table_name) do update set owner_column = excluded.owner_column, ts_column = excluded.ts_column, max_rows = excluded.max_rows, window_seconds = excluded.window_seconds;
+
+-- The config table must not be reachable through the API: without this a signed-in
+-- user could delete rows or raise max_rows and switch the limiter off.
+alter table public.rate_limits enable row level security;
+revoke all on table public.rate_limits from anon, authenticated;
 
 create or replace function public.enforce_rate_limit() returns trigger language plpgsql security definer set search_path = public as $$
 declare c public.rate_limits; n int;
@@ -59,11 +76,22 @@ begin
   return new;
 end $$;
 
-create trigger trg_rate_messages before insert on public.messages for each row execute function public.enforce_rate_limit();
-create trigger trg_rate_posts before insert on public.posts for each row execute function public.enforce_rate_limit();
-create trigger trg_rate_comments before insert on public.comments for each row execute function public.enforce_rate_limit();
-create trigger trg_rate_likes before insert on public.likes for each row execute function public.enforce_rate_limit();
-create trigger trg_rate_follows before insert on public.follows for each row execute function public.enforce_rate_limit();
-create trigger trg_rate_friend_requests before insert on public.friend_requests for each row execute function public.enforce_rate_limit();
-create trigger trg_rate_story_views before insert on public.story_views for each row execute function public.enforce_rate_limit();
-create trigger trg_rate_post_reports before insert on public.post_reports for each row execute function public.enforce_rate_limit();
+-- Indexes for the count above. None of these exist today, so nothing duplicates.
+-- On the partitioned messages table this creates the index on every partition.
+create index if not exists idx_messages_sender_id_created_at on public.messages (sender_id, created_at desc);
+create index if not exists idx_posts_author_id_created_at on public.posts (author_id, created_at desc);
+create index if not exists idx_comments_author_id_created_at on public.comments (author_id, created_at desc);
+create index if not exists idx_likes_user_id_created_at on public.likes (user_id, created_at desc);
+create index if not exists idx_follows_follower_id_created_at on public.follows (follower_id, created_at desc);
+create index if not exists idx_friend_requests_sender_id_created_at on public.friend_requests (sender_id, created_at desc);
+create index if not exists idx_story_views_viewer_id_viewed_at on public.story_views (viewer_id, viewed_at desc);
+create index if not exists idx_post_reports_reporter_created_at on public.post_reports (reporter, created_at desc);
+
+create or replace trigger trg_rate_messages before insert on public.messages for each row execute function public.enforce_rate_limit();
+create or replace trigger trg_rate_posts before insert on public.posts for each row execute function public.enforce_rate_limit();
+create or replace trigger trg_rate_comments before insert on public.comments for each row execute function public.enforce_rate_limit();
+create or replace trigger trg_rate_likes before insert on public.likes for each row execute function public.enforce_rate_limit();
+create or replace trigger trg_rate_follows before insert on public.follows for each row execute function public.enforce_rate_limit();
+create or replace trigger trg_rate_friend_requests before insert on public.friend_requests for each row execute function public.enforce_rate_limit();
+create or replace trigger trg_rate_story_views before insert on public.story_views for each row execute function public.enforce_rate_limit();
+create or replace trigger trg_rate_post_reports before insert on public.post_reports for each row execute function public.enforce_rate_limit();
